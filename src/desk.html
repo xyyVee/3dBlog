@@ -1,0 +1,35 @@
+<div id="deskInk">
+<section id="readingDesk" aria-label="灯塔书屋" hidden>
+ <div class="paperSpread">
+  <i class="turningLeaf" aria-hidden="true"></i>
+  <div class="deskLeft">
+   <label class="lookUp">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
+    <input id="bookTerm" autocomplete="off" type="search" aria-label="搜索文章标题或正文" placeholder="搜索文章" enterkeyhint="search">
+   </label>
+   <div id="bookKinds" role="group" aria-label="文章分类"></div>
+   <div class="deskByYear"><select id="bookYear" aria-label="发表年份"><option value="">全部年份</option></select>
+   <button id="deskClear" hidden>重置</button><button id="sampleGallery" hidden></button></div>
+  </div>
+  <div class="deskRight">
+   <div class="deskHeading"><h2>目录</h2><span id="bookCount" aria-live="polite"></span></div>
+   <div id="bookList"></div>
+   <div class="deskPager" hidden>
+    <button id="pagePrev" aria-label="上一页">‹</button>
+    <select id="deskPage" aria-label="跳转到页码"></select>
+    <button id="pageNext" aria-label="下一页">›</button>
+   </div>
+  </div>
+ </div>
+</section>
+</div>
+<div id="deskThings" role="group" aria-label="书桌上的小物" hidden>
+ <button data-thing="plant" aria-label="给绿植浇水"><span>给绿植浇水</span></button>
+ <button data-thing="lamp" aria-pressed="false" aria-label="开灯"><span>开灯</span></button>
+ <button data-thing="cup" aria-label="泡咖啡或茶" aria-controls="cupChoice" aria-expanded="false"><span>泡咖啡或茶</span></button>
+ <div id="cupChoice" role="group" aria-label="杯中饮品" hidden>
+  <button data-pour="coffee">咖啡</button><button data-pour="tea">热茶</button><button data-pour="sip">喝一口</button>
+ </div>
+ <button data-thing="snack" aria-label="吃一块曲奇"><span>吃一块曲奇</span></button>
+ <span role="status" aria-live="polite"></span>
+</div>

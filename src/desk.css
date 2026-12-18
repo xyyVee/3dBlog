@@ -1,0 +1,239 @@
+/* Text and controls share the coordinate system of the illuminated folio. */
+#readingDesk{position:absolute;inset:0;z-index:1;overflow:hidden;font-family:var(--serif);color:#163d38;
+ --sepia:#775334;--rust:#a24224;--line:#85643e82;--fs:clamp(15px,min(1.69vw,3.04vh),34px);--small:clamp(12px,min(1vw,1.9vh),20px);
+ --tools:clamp(14px,min(1.39vw,2.52vh),26px);font-size:var(--tools)}
+#readingDesk button{font-family:inherit}
+#readingDesk button:not(:disabled):hover,#readingDesk button:focus-visible{color:var(--rust)}
+#readingDesk :is(button,input,select):focus-visible{outline:2px solid #944524;outline-offset:1px;border-radius:3px}
+#readingDesk select{border:0;border-radius:0;background:transparent;appearance:none;-webkit-appearance:none;cursor:pointer;color:inherit;font:inherit;line-height:1.6;text-align:center;text-align-last:center}
+#readingDesk select:hover{color:var(--rust)}
+#readingDesk .paperSpread{position:absolute;left:var(--px);width:var(--pw);height:var(--ph);top:0;pointer-events:none}
+#readingDesk :is(.deskLeft,.deskRight){position:absolute;display:flex;flex-direction:column;pointer-events:auto}
+#readingDesk .deskLeft{top:66.6%;height:18.3%;left:28.6%;width:24.6%;transform:skewX(-3deg)}
+.lookUp{display:flex;align-items:center;gap:.45em;border-bottom:1px solid #183d37;cursor:text;height:35%}
+.lookUp:focus-within{color:var(--rust);border-color:currentColor}
+.lookUp svg{width:1.24em;height:1.24em}
+#bookTerm{font:600 max(16px,var(--tools))/1.3 var(--serif);height:100%;width:0;flex:1;background:none;color:var(--ink);border:0;border-radius:0;padding:0 2px;box-shadow:none}
+#readingDesk #bookTerm:focus-visible{outline:none}
+#bookTerm::placeholder{color:#193d36;opacity:1}
+#bookKinds,.deskByYear,.deskHeading,.deskPager{display:flex;align-items:center;justify-content:space-between}
+#bookKinds{height:39%;margin-inline:-.18em}
+#bookKinds button{height:100%;letter-spacing:.065em;position:relative;padding-inline:.18em;font-weight:600;white-space:nowrap}
+#bookKinds [aria-pressed=true]::after{content:"";position:absolute;left:.12em;right:.12em;bottom:5%;height:2px;background:#a74b29}
+.deskByYear{height:26%;font-size:var(--small);color:var(--sepia);gap:.8em;white-space:nowrap}
+#readingDesk #bookYear{padding-right:1.05em;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right .35em center/.32em .32em no-repeat,linear-gradient(135deg,currentColor 50%,transparent 50%) right .05em center/.32em .32em no-repeat}
+.deskByYear>*{height:100%;padding:0}
+.deskByYear #deskClear{color:var(--rust)}
+.deskByYear #sampleGallery{margin-left:auto;border-bottom:1px dotted currentColor;height:fit-content}
+#readingDesk .deskRight{left:58.75%;width:26.3%;top:38.2%;height:45.8%;transform:skewX(2.6deg);transform-origin:top left}
+.deskHeading{padding-bottom:.55em;border-bottom:1.4px solid #213e34;flex:none;gap:.3em}
+.deskHeading h2{margin:0;font:700 clamp(23px,min(2.73vw,4.9vh),56px)/1.28 var(--serif);letter-spacing:.105em}
+#bookCount{font-size:var(--small);color:var(--sepia);padding-top:.6em;white-space:nowrap}
+#bookList{display:flex;flex-direction:column;flex:1;min-height:0;justify-content:flex-start;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#95663666 transparent}
+#bookList .bookrow{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;width:100%;padding:0 .2em;
+ border-bottom:1px dotted var(--line);font-size:var(--fs);height:33.33%;min-height:2.6em;flex-shrink:0;transition:background-color .2s}
+#bookList .bookrow:last-child{border-bottom:none}
+#bookList .bookrow:focus-visible{outline-offset:-2px}
+#bookList .bookrow:is(:hover,:focus-visible){background:linear-gradient(90deg,transparent,#b5752920,transparent)}
+#bookList strong{font:700 1em/1.35 var(--serif);max-width:100%;letter-spacing:.022em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bookList small{font-size:var(--small);color:var(--sepia);line-height:1.55;display:flex;width:100%;align-items:center;gap:.68em}
+#bookList small:before{content:'';order:1;height:1px;width:1.1em;background:currentColor;opacity:.5}
+#bookList time{order:2;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#bookList p{display:grid;justify-items:center;gap:.6em;margin:auto;font-size:var(--tools)}
+#bookList p button{color:var(--rust);font-size:.92em;text-decoration:underline;text-underline-offset:.23em}
+#readingDesk.many #bookList .bookrow{height:calc(100% / var(--rows));min-height:42px;font-size:clamp(14px,min(1.25vw,2.18vh),23px)}
+#readingDesk.many .deskHeading{padding-bottom:.3em}
+#readingDesk.many .deskHeading h2{font-size:clamp(21px,min(2.15vw,3.9vh),41px)}
+.deskPager{justify-content:center;border-top:1px solid var(--line);gap:1em;font-size:var(--small);color:var(--sepia);height:clamp(30px,4.8vh,52px);flex:none}
+.deskPager button{font:1.9em/1 Georgia,serif;height:100%;min-width:42px}
+.deskPager button:disabled{opacity:.26}
+#deskPage{padding-inline:.5em;min-width:5em;height:100%}
+#stage.reading #times{bottom:max(7px,env(safe-area-inset-bottom))}
+#stage.reading #atlas{z-index:3}
+#stage.reading #view{cursor:default}
+#stage.reading #caption{display:none}
+#stage.reading #jump{z-index:4}
+#stage.reading #times button{min-height:32px}
+#stage.reading #times{padding:3px}
+#readingDesk.single{--fs:19px;--small:13px;--tools:17px;top:var(--top);bottom:max(60px,calc(46px + env(safe-area-inset-bottom)));
+ margin:auto;width:min(93vw,620px);border:4px solid #173f39;border-radius:7px 14px 14px 7px;
+ background:linear-gradient(90deg,#c59f70 0,#e7c89d 2%,#fff0d6 5%,#f9e9cf 95%,#f1dab7 100%);
+ box-shadow:inset 4px 0 3px #7144234d,0 3px #e2bd91,0 5px #987142,0 8px #173f39,0 14px 24px #15060069;
+ padding:clamp(17px,3.3vh,32px) 6.8% 15px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#readingDesk.single .paperSpread{display:contents}
+#readingDesk.single :is(.deskLeft,.deskRight){position:static;width:auto;transform:none;height:auto}
+#readingDesk.single .deskRight{display:contents}
+#readingDesk.single:not([hidden]){display:flex;flex-direction:column}
+#readingDesk.single .deskHeading{order:-1;padding-bottom:7px}
+#readingDesk.single .deskHeading h2{font-size:26px}
+#readingDesk.single .deskLeft{margin-bottom:5px}
+.single .lookUp,.single #bookKinds{height:44px}
+.single .deskByYear{height:36px}
+#readingDesk.single #bookList{min-height:min-content;overflow:visible}
+#readingDesk.single #bookList .bookrow{flex:none;min-height:55px;height:clamp(55px,7.3dvh,76px);font-size:clamp(16px,4.9vw,21px)}
+#readingDesk.single .deskPager{min-height:41px;margin-top:auto}
+#readingDesk.single #bookList p{margin-block:1.4em}
+@media(min-width:650px){#readingDesk.single{padding-inline:40px}}
+.turningLeaf{pointer-events:none;position:absolute;z-index:2;opacity:0;left:56%;width:32.3%;top:34%;height:52.6%;transform-origin:0 50%;
+ background:linear-gradient(105deg,#d2b189 0,#f6dfc3 7%,#fff5df 45%,#f2dcbc 93%,#ceb189);box-shadow:6px 6px 14px #5027114d;border-radius:4% 5% 2% 2%}
+.stampArt,.single .turningLeaf{display:none}
+#readingDesk.single:not(.many) #bookList{flex:none}
+#readingDesk.single .stampArt{display:block;width:min(45%,16vh);aspect-ratio:1;max-height:24svh;min-height:0;margin:auto;flex-shrink:1;
+ object-fit:contain;
+ opacity:1}
+#readingDesk.single:not([hidden]) .deskLeft{flex-shrink:0}
+#readingDesk.single.many #bookList{flex:1}
+#readingDesk.single .deskByYear{gap:.42em}
+#readingDesk.single .deskByYear select{font-size:13px}
+#readingDesk.single #sampleGallery{min-height:30px}
+#readingDesk.single #bookYear{min-height:30px}
+#readingDesk.single #deskPage{padding-inline:.8em}
+@media(max-height:700px){#readingDesk.single .stampArt{display:none}}
+@media(max-width:619px) and (max-height:660px){
+ #readingDesk.single{top:var(--top);padding-block:10px 6px}
+ #readingDesk.single .deskHeading h2{font-size:22px}
+ #readingDesk.single .lookUp,#readingDesk.single #bookKinds{height:39px}
+ #readingDesk.single .deskByYear{height:31px}
+ #readingDesk.single #bookList .bookrow{min-height:48px;height:53px}
+}
+@media(min-width:620px) and (max-height:485px){
+ #readingDesk.single .stampArt{display:none}
+}
+@media(max-width:345px){#readingDesk.single{padding-inline:16px;--small:12px}}
+body.moonlight #readingDesk{--sepia:#563521}
+body.moonlight #readingDesk.single{background:linear-gradient(90deg,#ac8255,#f4dbb8 7%,#ebc699)}
+
+#readingDesk:not(.single) .paperSpread{left:var(--cx);top:var(--cy);height:var(--bh);width:var(--bw);transform:translateY(-50%)}
+#readingDesk:not(.single) .deskLeft{top:56%;height:34%;left:-86.5%;width:75%;transform:skewX(-2deg)}
+#readingDesk:not(.single) .deskRight{top:9.5%;left:9.5%;height:81%;width:78%;transform:skewX(1.4deg)}
+#readingDesk:not(.single) .turningLeaf{left:0;top:2%;height:96%;width:97%}
+#readingDesk:not(.single) .deskHeading h2{letter-spacing:.25em}
+#readingDesk:not(.single){--fs:clamp(15px,min(1.6vw,2.95vh),34px);--small:clamp(12px,min(1.05vw,1.9vh),20px)}
+#readingDesk.single{background:none!important;box-shadow:none;border:0}
+/* Once the turning leaf has landed, only the journal gains a table of contents rail. */
+#story.journal[open]{--side:clamp(246px,23vw,336px);--ink:#193f39;--paper:#fcf8ee;--accent:#a1462b!important;
+ position:fixed;inset:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;overflow:hidden;
+ display:grid;grid-template-areas:"side top" "side body";grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+ background:#fcf8ee;color:var(--ink);box-shadow:none}
+#story.journal[open][data-enter=page]{animation:arrivePage .24s ease-out both}
+@keyframes arrivePage{from{opacity:.55;transform:scale(.985)}to{opacity:1;transform:none}}
+#story.journal .toolbar{grid-area:top;position:relative;background:transparent;padding:16px clamp(20px,4vw,70px);
+ color:#775d3c;border:0;border-bottom:1px solid #7957282e;display:flex;align-items:center;font:500 13px/1.5 var(--serif);letter-spacing:.06em}
+#story.journal .toolbar b{font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#story.journal .close{background:none;color:#71482b;padding:0 4px;font-family:var(--serif);font-weight:bold;min-height:34px}
+#story.journal .close:hover{color:#a44925}
+#story.journal article{grid-area:body;display:block;overflow:auto;overscroll-behavior:contain;scrollbar-color:#95663666 transparent;
+ min-width:0;margin:0;padding:clamp(34px,6vh,80px) max(6.6%,calc((100% - 735px)/2)) 90px;max-width:none;line-height:2;font-size:clamp(17px,1.35vw,21px);font-family:var(--serif);outline:none}
+#story.journal h1{font-size:clamp(32px,3vw,49px);letter-spacing:.02em;line-height:1.42;margin:16px 0 1.1em}
+#story.journal h2{font-size:1.39em;line-height:1.6;margin:1.65em 0 .45em;scroll-margin-top:22px}
+#story.journal article p,#story.journal article li{color:#373930}
+#story.journal #folio{font:500 14px/1.6 var(--serif);letter-spacing:.12em}
+#story.journal #folio::before{width:24px;height:1px;background:currentColor}
+#story.journal blockquote{background:#f2ecdc;color:#5d4c32;border-left:3px solid #b68646}
+#story.journal .linkrow{font-family:var(--serif)}
+#journalSide{grid-area:side;display:flex;flex-direction:column;align-items:stretch;min-height:0;gap:0;overflow:hidden;
+ color:#f9eed1;background:linear-gradient(130deg,#1d4940,#102f2e);font-family:var(--serif);position:relative;
+ border-right:1px solid #af955f;z-index:5;box-shadow:2px 0 7px #34260b15}
+#journalSide button{font-family:inherit;text-align:left;height:auto;transition:none}
+#journalSide button:hover{color:#ffdc94}
+#journalSide :focus-visible{outline:2px solid #f1ce7b;outline-offset:-3px}
+#journalSide .printed{padding:27px 24px 23px;display:flex;align-items:center;gap:16px;border-bottom:1px solid #efce8c42}
+#journalSide .printed canvas{width:52px;height:52px}
+#journalSide .printed b{display:block;font:700 22px/1.4 var(--serif);letter-spacing:.13em}
+#journalSide .printed small{font:11px/1.9 Georgia,serif;color:#dec18b;letter-spacing:.2em}
+#journalSide .sideBody{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#f0d89250 transparent;padding:19px 0 24px;overscroll-behavior:contain}
+#journalSide h3{margin:0 23px 10px;font:500 13px/1.8 var(--serif);letter-spacing:.23em;color:#e5ca93}
+#chapterList{margin:0 0 21px;padding:0 0 18px;border-bottom:1px solid #edcd8c30}
+#chapterList:empty{display:none}
+#journalSide .chapter{display:block;width:100%;font-size:14px;line-height:1.45;padding:7px 22px 7px 34px;position:relative;color:#d9e3cf}
+#journalSide .chapter[aria-current]{color:#ffde9a}
+#journalSide .chapter[aria-current]:before{content:"";position:absolute;left:21px;top:50%;width:5px;height:5px;background:#ffdd99;transform:rotate(45deg)}
+#journalSide input{font:14px/1.5 var(--serif);background:none;border:none;border-bottom:1px solid #efddaf59;padding:7px 0;color:#fffbef;
+ width:calc(100% - 46px);margin:0 23px 10px;border-radius:0}
+#journalSide input::placeholder{color:#e2dcc7b0}
+#journalSide .journalLink{display:flex;gap:12px;align-items:baseline;width:100%;padding:13px 24px;font:16px/1.5 var(--serif);
+ border-left:3px solid transparent;letter-spacing:.03em}
+#journalSide .journalLink small{font:12px Georgia,serif;color:#d8c59d;font-variant-numeric:tabular-nums}
+#journalSide .journalLink[aria-current]{background:#e2c47c20;border-left-color:#e4b468;color:#ffdb91}
+#journalList p{padding:0 24px;font-size:14px}
+#journalSide .siblings{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #efd48e45;padding:12px 24px;gap:3px}
+#journalSide .siblings button{min-height:38px;font-size:14px}
+#railToggle,#railShade,#journalSide .shutRail{display:none}
+@media(max-width:820px){
+ #story.journal[open]{--side:42px}
+ #story.journal article{padding:25px clamp(18px,4vw,38px) 57px;font-size:17px}
+ #story.journal .toolbar{padding:9px 16px;gap:5px}
+ #story.journal .toolbar b{font-size:12px}
+ #story.journal h1{font-size:clamp(24px,5.9vw,32px);line-height:1.45;margin:10px 0 26px}
+ #story.journal #folio{font-size:12px}
+ #story.journal #railToggle{display:flex;grid-area:side;background:linear-gradient(#153e34,#113030);color:#f9e9bb;
+ writing-mode:vertical-rl;justify-content:flex-start;align-items:center;gap:1em;font:16px/1 var(--serif);padding-block:0;padding-inline:21px;letter-spacing:.21em}
+ #story.journal #railToggle::after{content:'';height:5em;width:1px;background:#ebc28287}
+ #story.journal:not(.railOpen) #journalSide{display:none}
+ #story.journal.railOpen #journalSide{position:absolute;top:0;bottom:0;left:0;width:min(87vw,330px)}
+ #story.journal.railOpen #railShade{position:absolute;inset:0;display:block;z-index:4;background:#091d1a80}
+ #story.journal #journalSide .shutRail{display:block;position:absolute;top:12px;right:9px;padding:6px 12px;font-size:25px}
+ #story.journal #journalSide .printed{padding:17px 19px}
+}
+@media(prefers-reduced-motion:reduce){#story.journal[open][data-enter=page]{animation:none}}
+
+/* Ink and its interactive regions are on the same perspective plane as the paper. */
+#readingDesk:not(.single) .paperSpread,#readingDesk.single{
+ inset:auto;left:0;top:0;width:var(--bw);height:var(--bh);max-width:none;transform-origin:0 0;margin:0;
+}
+#readingDesk:not(.single) .deskLeft{top:55%;height:34%;left:-87%;width:74%;transform:none}
+#readingDesk:not(.single) .deskRight{top:8%;height:83%;left:10%;width:79%;transform:none}
+#readingDesk:not(.single) .deskHeading h2{letter-spacing:.18em}
+#readingDesk:not(.single){--fs:clamp(16px,min(1.85vw,3.2vh),35px);--small:clamp(13px,min(1.29vw,2.09vh),22px)}
+#readingDesk:not(.single).many #bookList .bookrow{font-size:clamp(15px,min(1.46vw,2.55vh),26px)}
+#readingDesk.single{padding-inline:min(6vw,36px);padding-top:2.6vh}
+@media(max-height:550px){#readingDesk.single{padding-block:7px}}
+
+/* The desk is its own projection. Never intercept the page or the sea. */
+#deskThings{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#deskThings [role=status]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#deskThings [data-thing]{position:absolute;pointer-events:auto;border-radius:32%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#deskThings [data-thing] span,#cupChoice{position:absolute;white-space:nowrap;color:#fff4d6;background:#123534f5;border:1px solid #fff4d69c;border-radius:24px;box-shadow:0 3px 12px #29160236;line-height:1.35;letter-spacing:.055em}
+#deskThings [data-thing] span{font-size:13px;font-weight:550;padding:6px 12px;left:calc(50% + var(--shift,0px));bottom:calc(100% + 2px);transform:translateX(-50%);pointer-events:none;opacity:0}
+#deskThings [data-thing].below span{bottom:auto;top:calc(100% + 2px)}
+/* Moving hit areas are invisible. Keyboard focus belongs to the hint. */
+#deskThings [data-thing]:focus-visible{outline:none}
+#deskThings:not(.choosing):not(.pouring) [data-thing]:not(.resting):focus-visible span{opacity:1;box-shadow:0 0 0 2px #fff4d6,0 0 0 4px #164c4a}
+@media (hover:hover) and (pointer:fine){
+ #deskThings:not(.choosing):not(.pouring) [data-thing]:not(.resting):hover span{opacity:1;transition:opacity .13s}
+}
+#cupChoice{display:flex;padding:3px;pointer-events:auto;transform:translateX(-50%);z-index:2;align-items:center;font-size:14px;font-weight:600}
+#cupChoice button{min-width:60px;padding:0 12px;min-height:40px;border-radius:22px}
+#cupChoice button:is(:hover,:focus-visible):enabled{background:#ffefc9;color:#1c4037}
+
+/* Short landscape windows keep the filters beside the list, on the same sheet. */
+@media(max-height:550px) and (min-width:530px){
+ #readingDesk.single:not([hidden]){display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:5%;padding:8px 4.5%;--tools:15px;--small:12px}
+ #readingDesk.single .deskLeft{grid-column:1;grid-row:1/4;justify-content:center;min-width:0;margin:0}
+ #readingDesk.single .deskHeading{grid-column:2;grid-row:1;padding-bottom:4px}
+ #readingDesk.single .deskHeading h2{font-size:20px}
+ #readingDesk.single #bookList{grid-column:2;grid-row:2;justify-content:space-evenly;min-width:0;min-height:0}
+ #readingDesk.single .deskPager{grid-column:2;grid-row:3;min-height:30px}
+ #readingDesk.single #bookList .bookrow{min-height:38px;height:min(12vh,49px);font-size:15px}
+ #readingDesk.single .deskByYear{flex-wrap:wrap;height:auto;gap:0 .4em}
+ #readingDesk.single .stampArt{display:none}
+}
+
+/* Keep the book's interactive text behind raised objects. */
+#deskInk{position:absolute;inset:0;pointer-events:none;z-index:1}
+#deskInk #readingDesk.single{pointer-events:auto}
+#stage.tasting #deskInk,#stage.tasting #deskInk *{pointer-events:none}
+#stage.tasting #times{opacity:var(--quiet,1);pointer-events:none}
+#stage.tasting #deskThings [data-thing] span{opacity:0}
+
+html:lang(en) #readingDesk .deskHeading h2{letter-spacing:.015em;font-size:clamp(20px,min(2.4vw,4.4vh),39px)}
+html:lang(en) #readingDesk .deskHeading{gap:4px}
+html:lang(en) #readingDesk #bookKinds{letter-spacing:0;font-size:clamp(13px,1.3vw,19px)}
+html:lang(en) #readingDesk #bookCount{white-space:normal;text-align:right;font-size:clamp(11px,1.1vw,17px)}
+html:lang(en) #readingDesk #bookList small{letter-spacing:0}
+html:lang(en) #readingDesk.single #bookKinds{font-size:clamp(12px,3.8vw,17px)}
+#deskThings [data-thing].tipJar span{padding:7px 15px;border-radius:16px;text-align:center;line-height:1.45}
+#deskThings .tipJar small{display:block;color:#ffdc95;font:500 11px/1.5 system-ui;letter-spacing:.01em}
+@media(hover:none){#deskThings:not(.choosing):not(.pouring) [data-thing].tipJar span{opacity:1}}
+#deskThings:not(.choosing):not(.pouring) [data-thing].tipJar:is(:hover,:focus-visible) span{pointer-events:auto}
+#deskThings .tipJar span::after{content:"";position:absolute;inset:-5px 0}

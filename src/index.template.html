@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf8ef">
+<meta name="author" content="{{AUTHOR}}">
+<title>双岛实景 · 海湾微光 · 灯塔书屋 · 藏书目录 | {{SITE_NAME}}</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<main>
+<section id="stage" aria-label="双岛海湾">
+<img alt="" id="still">
+<canvas id="view" tabindex="0" aria-label="三维场景。拖动转向，方向键调整视角，空格播放，回车进入场景或打开内容。"></canvas>
+<h1 class="sr">{{SITE_NAME}} · 双岛</h1>
+<button id="spotlight" hidden><span></span><i aria-hidden="true">↗</i></button>
+<div id="caption" hidden><span id="route">A 区</span><strong id="phase">作品码头</strong></div>
+
+<div id="lensPanel" hidden>
+ <button id="leaveLens" class="glass"><span aria-hidden="true">←</span> 退出近看</button>
+ <div id="serialNo"></div>
+ <div id="focusRing" hidden></div>
+ <div id="lensZoom" role="group" aria-label="调整倍率">
+  <button id="plus" aria-label="放大">＋</button><output id="zoomRead">8×</output><button id="minus" aria-label="缩小">−</button>
+  <button id="fit" title="重置视角" aria-label="重置视角"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+ </div>
+ <button id="showLocator" aria-expanded="false" aria-controls="locator">选择箱位</button>
+ <div id="locator" aria-label="集装箱定位" role="group" hidden>
+ <select id="bayRow" aria-label="选择项目箱"><option value="" selected disabled hidden>选择项目箱</option></select>
+ <button id="oneBox" aria-pressed="false" hidden>360° 看单箱</button>
+</div>
+</div>
+<button id="atlas" class="glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17m8-14v17"/></svg><span>双岛全景</span></button>
+<button id="jump" class="glass" hidden>跳过动画 ›</button>
+<div id="places" hidden>
+ <button type="button" data-place="2" aria-label="作品码头"></button>
+ <button type="button" data-place="1" aria-label="灯塔书屋"></button>
+ <button type="button" data-place="0" aria-label="海边别墅"></button>
+</div>
+<div id="freightNote" role="status" hidden></div>
+<aside id="catNote" role="dialog" aria-labelledby="catNoteTitle" aria-describedby="catMessage" tabindex="-1" hidden>
+ <div class="catPaper">
+  <h2 id="catNoteTitle"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="4.3" cy="10" rx="2.1" ry="3" transform="rotate(-25 4.3 10)"/><ellipse cx="9.2" cy="5.8" rx="2.2" ry="3.3"/><ellipse cx="15" cy="5.8" rx="2.2" ry="3.3"/><ellipse cx="19.7" cy="10" rx="2.1" ry="3" transform="rotate(25 19.7 10)"/><path d="M12 10c-3.1 0-7.9 5.3-7.3 8.3.8 4.1 5 1.7 7.3 1.7s6.5 2.4 7.3-1.7C19.9 15.3 15.1 10 12 10"/></svg>关于这只白猫</h2>
+  <button type="button" id="catNoteClose" aria-label="关闭提示"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M5 15 15 5"/></svg></button>
+  <p id="catMessage">我已经尽力了，但是 AI 好像根本听不懂我的要求。如果你有好的 3D 生成建议，可以告诉我吗？</p>
+  <div class="catLinks">
+   <a {{PROFILE_HREF}} target="_blank" rel="noopener noreferrer">{{PROFILE}}</a>
+   <a id="catIssue" {{ISSUE_HREF}} target="_blank" rel="noopener noreferrer">公开留言<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg></a>
+  </div>
+ </div>
+</aside>
+<div id="entryHint" aria-hidden="true" hidden></div>
+<div id="times" role="group" aria-label="海湾昼夜" hidden>
+<button data-sky="auto" aria-pressed="true" title="自动昼夜 · 48 秒一轮"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a9.3 9.3 0 0 1 16-3l1 2M20 3v5h-5m6 7a9.3 9.3 0 0 1-16 3l-1-2m0 5v-5h5"/></svg>自动</button>
+<button data-sky="day" aria-pressed="false" title="停在白天"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>白天</button>
+<button data-sky="dusk" aria-pressed="false" title="停在黄昏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16h20M6 20h12M6 16a6 6 0 0 1 12 0M12 3v3M4 8l2 2m14-2-2 2"/></svg>黄昏</button>
+<button data-sky="night" aria-pressed="false" title="停在夜晚"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 14.2A9.2 9.2 0 0 1 9.7 3.1a9.2 9.2 0 1 0 11.2 11.1ZM16.7 3.4v5m-2.5-2.5h5"/></svg>夜晚</button>
+ <label class="rate"><span class="sr">动画速度</span><select id="speed" aria-label="动画速度" title="动画速度"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+ <button id="motion" aria-pressed="false" aria-label="关闭动效"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 4h3.5v12H5zm6.5 0H15v12h-3.5z"/></svg><span>动效开</span></button>
+ <label class="locale"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a15 15 0 0 1 0 19 15 15 0 0 1 0-19Z"/></svg><span aria-hidden="true">中</span><select aria-label="语言" title="语言"><option value="zh" lang="zh-CN">中文</option><option value="ja" lang="ja">日本語</option><option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option></select></label>
+</div>
+<aside id="queue" aria-label="项目轮播" hidden>
+ <div class="dispatch"><span id="hoistState">正在吊运</span><button id="hold" aria-label="暂停巡航"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 4h3.5v12H5zm6.5 0H15v12h-3.5z"/></svg></button></div>
+ <div id="roll"></div>
+</aside>
+<button id="finder" hidden tabindex="-1"></button>
+<div id="warning" hidden>静态预览 · 打开文字目录阅读</div>
+<div class="sr" id="roomItems" hidden></div>
+<!-- DESK -->
+<button id="index" class="glass" hidden>文字目录</button>
+</section>
+</main>
+<dialog id="crewDialog" aria-labelledby="crewTitle">
+ <form method="dialog">
+  <div class="crewTitle"><strong id="crewTitle" tabindex="-1" autofocus></strong><span id="onShift"></span><button type="button" class="crewClose" aria-label="结束对话"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8m0-8-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+  <div class="crewChoices">
+   <button value="raise"><svg viewBox="0 0 36 32" aria-hidden="true">
+     <path fill="#f3bf52" stroke="#ffe49e" d="M12 9 9 3l6 1 3-2 4 2 4-1-3 6c5 4 9 8 8 14-1 6-7 7-14 7S5 28 5 22c0-5 3-9 7-13Z"/>
+     <path stroke="#985521" d="M12 9h11m-10 2h10m-9 4 4 4 4-4m-7 5h6m-6 3h6m-3-4v7"/>
+     <path stroke="#eaffc6" stroke-width="2.4" d="M30 12V3m-4 4 4-4 4 4"/></svg>加薪</button>
+   <button value="fire"><svg viewBox="0 0 36 32" aria-hidden="true">
+     <g transform="rotate(-9 16 17)"><rect x="4" y="6" width="23" height="22" rx="3" fill="#fff9e9" stroke="#9e5534"/>
+     <path stroke="#9e5534" d="M12 9h7M14 2h3v7h-3z"/><circle cx="15.5" cy="15.5" r="3" fill="#bd714b" stroke="none"/>
+     <path fill="#bd714b" stroke="none" d="M9 24a6.5 5 0 0 1 13 0Z"/></g>
+     <circle cx="26" cy="22" r="8" fill="#b9482b" stroke="#ffead5"/><path stroke="#fff9e8" stroke-width="2.4" d="m23 19 6 6m-6 0 6-6"/></svg>开除</button>
+  </div>
+ </form>
+</dialog>
+<dialog id="shipMail" aria-labelledby="mailTitle" aria-describedby="mailMessage">
+ <form method="dialog">
+  <div class="postmark">
+   <div><small>双岛邮局</small><span>来自{船名}号船长</span></div>
+   <svg viewBox="0 0 96 62" fill="none" stroke="currentColor" aria-hidden="true">
+    <g transform="rotate(-12 65 31)" stroke-width="1.5">
+     <circle cx="65" cy="31" r="28"/><circle cx="65" cy="31" r="24" stroke-dasharray="1 2"/>
+     <path d="M56 42l5-19h8l5 19M59 23h12v-6H59zm-2-6 8-6 8 6M52 44q6-4 12 0t13 0"/>
+     <path d="M60 29h10l2 5H58Z" fill="currentColor"/>
+    </g>
+    <path d="M1 22q10-6 20 0t21 0M1 29q10-6 20 0t21 0M1 36q10-6 20 0t21 0"/>
+   </svg>
+  </div>
+  <h2 id="mailTitle" tabindex="-1" autofocus>航道警告信</h2>
+  <p id="mailMessage">嘟——刚才差点撞上你的镜头！<br>下次路过，记得给 {船名} 号让条航道吧。</p>
+  <fieldset hidden><legend>顺便问一句，你喜欢这个网站吗？</legend>
+   <button type="button" data-vote="up" aria-pressed="false"><span aria-hidden="true">👍</span> 喜欢</button>
+   <button type="button" data-vote="down" aria-pressed="false"><span aria-hidden="true">👎</span> 不太喜欢</button>
+  </fieldset>
+  <div id="reply" hidden>
+   <label for="suggestion">开玩笑的，尊重你的选择，有什么建议吗？</label>
+   <textarea id="suggestion" rows="3" maxlength="500" placeholder="写给船长…"></textarea>
+   <button id="postReply" type="button" disabled>发送建议</button>
+  </div>
+  <div role="status"></div>
+  <button class="sendOff">收起信件</button>
+ </form>
+</dialog>
+<dialog id="directory" aria-labelledby="dirlabel">
+<div class="toolbar"><b id="dirlabel">全部目录</b><label class="locale"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a15 15 0 0 1 0 19 15 15 0 0 1 0-19Z"/></svg><span aria-hidden="true">中</span><select aria-label="语言" title="语言"><option value="zh" lang="zh-CN">中文</option><option value="ja" lang="ja">日本語</option><option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option></select></label><button class="close" aria-label="关闭目录">×</button></div>
+<div class="search"><input type="search" id="query" placeholder="搜索标题、分类或编号" aria-label="搜索标题、分类或编号" autocomplete="off"><span id="count" aria-live="polite"></span></div>
+<div id="results"></div>
+</dialog>
+<dialog id="story" aria-labelledby="heading">
+<button id="railToggle" type="button" aria-controls="journalSide" aria-expanded="false" aria-label="展开文章导航" hidden>目录</button>
+<button id="railShade" type="button" aria-label="收起侧栏" tabindex="-1" hidden></button>
+<aside id="journalSide" role="navigation" aria-label="文章导航" hidden>
+ <div class="printed"><canvas width="288" height="288" aria-hidden="true"></canvas><div><b>灯塔书屋</b><small>{{SHORT_NAME}}</small></div></div>
+ <button class="shutRail" aria-label="收起文章导航">×</button>
+ <div class="sideBody">
+  <div id="chapterList"></div>
+  <h3 id="sideCount">文章目录</h3>
+  <input id="sideQuery" autocomplete="off" type="search" aria-label="侧栏搜索文章" placeholder="搜索标题或正文">
+  <div id="journalList"></div>
+ </div>
+ <div class="siblings"><button type="button" data-step="-1">‹　上一篇</button><button type="button" data-step="1">下一篇　›</button></div>
+</aside>
+
+<div class="toolbar"><b id="issue"></b><label class="locale"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a15 15 0 0 1 0 19 15 15 0 0 1 0-19Z"/></svg><span aria-hidden="true">中</span><select aria-label="语言" title="语言"><option value="zh" lang="zh-CN">中文</option><option value="ja" lang="ja">日本語</option><option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option></select></label><button class="close" aria-label="关闭内容，返回场景">返回场景　×</button></div>
+<article><div id="folio"></div><h1 id="heading"></h1><div id="body"></div><div id="related"></div></article>
+</dialog>
+<noscript>请启用 JavaScript 后打开双岛。</noscript>
+<!-- THREE_LICENSE -->
+<script type="module">
+/* APP */
+</script>
+</body></html>

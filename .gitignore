@@ -1,0 +1,14 @@
+dist/
+.feedback/
+*.sqlite*
+*.db
+.env*
+!.env.example
+*.log
+.DS_Store
+node_modules/
+_backup/
+*.bak
+*.zip
+
+.pet-backups/

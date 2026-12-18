@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "siteName": "山风来信",
+  "shortName": "山风",
+  "armMark": "来信",
+  "signText": "山风来信",
+  "author": "山居作者",
+  "defaultLocale": "zh",
+  "locales": ["zh","en"],
+  "theme": "islands",
+  "githubRepository": null,
+  "features": { "feedback": false, "personalPets": false }
+}

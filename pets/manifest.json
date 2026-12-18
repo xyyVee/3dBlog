@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "pets": {
+    "collie": { "model": "simple", "name": "边牧", "scale": 1, "yaw": 0, "sound": "bark" },
+    "maine": { "model": "simple", "name": "银灰猫", "scale": 1, "yaw": 0, "sound": "meow" },
+    "silver": { "model": "simple", "name": "银渐层", "scale": 1, "yaw": 0, "sound": "mew", "note": false }
+  }
+}

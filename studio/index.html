@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宠物工坊 · 双岛博客</title>
+<link rel="stylesheet" href="/studio.css">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="paw" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><ellipse cx="4.3" cy="10" rx="2.2" ry="3" transform="rotate(-25 4 10)"/><ellipse cx="9.5" cy="6" rx="2.3" ry="3.2" transform="rotate(-10 9 6)"/><ellipse cx="15.3" cy="6.3" rx="2.3" ry="3.2" transform="rotate(12 15 6)"/><ellipse cx="20" cy="10.6" rx="2.2" ry="3" transform="rotate(24 20 10)"/><path d="M12 10.1c-2.7 0-7.5 5.2-7.5 8 0 2.2 1.8 3.2 3.6 3.2 1.5 0 2.2-1.1 3.9-1.1s2.7 1.1 4.2 1.1c2 0 3.5-1.2 3.5-3.1 0-2.9-4.9-8.1-7.7-8.1Z"/></g></symbol>
+ <symbol id="saveIcon" viewBox="0 0 24 24"><path d="M4 4h13l4 4v12H4Z M8 4v6h8V4 M8 20v-6h9v6"/></symbol>
+ <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+ <symbol id="day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+ <symbol id="dusk" viewBox="0 0 24 24"><path d="M2 16h20M6 20h12M6 16a6 6 0 1 1 12 0M12 4v2M4.3 7l1.5 1.5M19.7 7l-1.5 1.5"/></symbol>
+ <symbol id="night" viewBox="0 0 24 24"><path d="M20.5 14a9 9 0 1 1-10-11 7.7 7.7 0 0 0 10 11Z M17 3v5m-2.5-2.5h5"/></symbol>
+ <symbol id="resetIcon" viewBox="0 0 24 24"><path d="m3 4 .3 6 5.7-.5M4 9a8.6 8.6 0 1 1 .8 8.5"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+ <symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6"/></symbol>
+ <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6m3-9q5 6 0 12"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+ <symbol id="tabby" viewBox="0 0 64 58">
+  <path fill="#727d85" d="M5 5 24 14Q32 11 40 14L59 5 56 26 62 37 57 37 59 44 43 51 32 56 17 51 5 44 7 37 2 37 8 26Z"/>
+  <path fill="#eab7a8" d="m10 11 11 7-9 5Zm44 0-11 7 9 5Z"/>
+  <path fill="#a2aab0" d="M12 32Q12 15 32 14t20 18Q54 50 32 51t-20-19"/>
+  <path fill="#485861" d="m21 15 6 2 1 8Zm8-2h6l-3 11Zm14 2-6 2-1 8ZM8 29l11 3-10 2Zm48 0-11 3 10 2Z"/>
+  <path fill="#f3ede4" d="M12 37Q21 39 32 30q12 9 20 7L42 48 32 54 21 47Z"/>
+  <use href="#catFace"/>
+ </symbol>
+ <symbol id="snow" viewBox="0 0 64 58">
+  <path fill="#b9c3cf" d="M7 6Q10 3 24 14h16Q54 3 57 6l-2 17c13 21-4 30-23 30S-4 44 9 23Z"/>
+  <path fill="#efb2ab" d="m11 11 10 7-9 5Zm42 0-10 7 9 5Z"/>
+  <ellipse cx="32" cy="33" rx="25" ry="20" fill="#faf8ef"/><path fill="#dbe0e6" d="M8 34Q7 14 32 13T56 34Q47 27 42 27Q32 24 25 27Z"/>
+  <path d="m16 32q5 4 9 0m14 0q4 4 9 0" fill="none" stroke="#394b55" stroke-linecap="round" stroke-width="2.7"/>
+  <use href="#catNose"/>
+ </symbol>
+ <g id="catFace"><g fill="#273f40"><ellipse cx="21" cy="32" rx="3.2" ry="4"/><ellipse cx="43" cy="32" rx="3.2" ry="4"/></g><g fill="white"><circle cx="22" cy="30.6" r="1.25"/><circle cx="44" cy="30.6" r="1.25"/></g><use href="#catNose"/></g>
+ <g id="catNose"><path fill="#d78375" d="M28 37q4-2 8 0l-4 4Z"/><path fill="none" stroke="#605454" stroke-width="1.5" d="M26 42q3 3 6-1 3 4 6 1"/></g>
+ <symbol id="dog" viewBox="0 0 64 58">
+  <path fill="#26353e" d="M5 5Q7-3 23 14h18Q57-3 59 5l-3 21 6 16-6-2 1 8-11-3Q40 52 32 52t-14-7L7 48l1-8-6 2 6-16Z"/>
+  <path fill="#b7867b" d="m10 9 8 9-7 5Zm44 0-8 9 7 5Z"/><path fill="#fffdf3" d="M23 13q9-4 18 0Q31 32 45 37q2 15-13 18-15-3-13-18Q33 32 23 13"/>
+  <path fill="#ec9587" d="M27 45h10v6a5 5 0 0 1-10 0Z"/>
+  <g fill="#0b181e"><circle cx="20" cy="31" r="4.7"/><circle cx="44" cy="31" r="4.7"/><path d="M26 39q6-3 12 0-6 13-12 0"/></g><g fill="#fff"><circle cx="21" cy="30" r="1.6"/><circle cx="45" cy="30" r="1.6"/></g>
+ </symbol>
+</defs>
+</svg>
+<header><div class="brand"><div class="logo"><svg><use href="#paw"/></svg></div><h1>宠物工坊</h1><span>双岛博客</span></div>
+<div class="actions"><span id="state" role="status">读取中</span><button class="primary" id="save" disabled><svg><use href="#saveIcon"/></svg>保存到本地</button></div></header>
+<main>
+ <section class="view" aria-label="场景预览">
+   <div id="canvas">
+    <iframe title="宠物实景预览" id="scene" allow="autoplay"></iframe>
+    <div class="location"><svg><use href="#pin"/></svg><span id="location">海边别墅</span></div>
+    <div id="loading" role="status">正在打开场景…</div>
+    <button id="play"><svg><use href="#paw"/></svg>试试互动</button>
+   </div>
+   <div class="bar">
+    <div class="sky" aria-label="光照">
+     <button data-sky="day" aria-pressed="true"><svg><use href="#day"/></svg>白天</button>
+     <button data-sky="dusk"><svg><use href="#dusk"/></svg>黄昏</button>
+     <button data-sky="night"><svg><use href="#night"/></svg>夜晚</button>
+    </div>
+    <div class="end"><button id="recenter" title="还原视角" aria-label="还原视角"><svg><use href="#resetIcon"/></svg></button><button id="widen" title="放大预览" aria-label="放大预览" aria-pressed="false"><svg><use href="#expand"/></svg></button></div>
+   </div>
+ </section>
+ <aside>
+  <h2>选择宠物</h2>
+  <div id="tabs" aria-label="宠物选择">
+   <button data-key="maine" aria-pressed="true"><svg><use href="#tabby"/></svg><span>缅因猫</span></button>
+   <button data-key="silver"><svg><use href="#snow"/></svg><span>银渐层</span></button>
+   <button data-key="collie"><svg><use href="#dog"/></svg><span>边牧</span></button>
+  </div>
+  <section class="properties">
+   <div class="row"><h2 id="slot">别墅 · 左侧</h2><label class="toggle">显示宠物<input id="show" type="checkbox" role="switch" checked></label></div>
+   <fieldset id="fields" disabled>
+    <label class="line">名字<input id="petName" maxlength="24" autocomplete="off"></label>
+    <label class="line">模型<select id="model"><option value="original">原版模型</option><option value="simple">轻量模型</option><option value="glb">自定义 GLB</option></select></label>
+    <button class="file" id="modelPick"><svg><use href="#upload"/></svg><span>替换模型</span><small>.glb</small></button>
+    <input id="modelFile" type="file" accept=".glb,model/gltf-binary" hidden>
+    <p id="whiteHint" hidden>模型里没有毛色贴图，预览时可能是白模。可换用内嵌颜色贴图的 GLB。</p>
+    <div class="row adjust"><label for="scale">大小</label><input id="scale" type="range" min="0.5" max="1.5" step="0.01"><output for="scale" id="sizeVal">1.00×</output></div>
+    <div class="row adjust"><label for="yaw">朝向</label><input id="yaw" type="range" min="-180" max="180" step="1"><output for="yaw" id="yawVal">0°</output></div>
+    <div class="line voice"><label for="sound">叫声</label><select id="sound"><option value="meow">猫叫 · 清亮</option><option value="mew">猫叫 · 轻柔</option><option value="bark">狗叫</option><option value="none">静音</option><option value="custom">自定义 MP3</option></select><button id="listen" aria-label="试听叫声" title="试听叫声"><svg><use href="#volume"/></svg></button></div>
+    <button class="file" id="audioPick" hidden><svg><use href="#upload"/></svg><span>替换叫声</span><small>.mp3</small></button>
+    <input id="audioFile" type="file" accept=".mp3,audio/mpeg" hidden>
+    <label id="noteLine" hidden><input type="checkbox" id="note">点击时显示 GitHub 留言提示</label>
+    <details id="clips" hidden><summary>动画设置</summary><div id="clipOptions"></div></details>
+   </fieldset>
+   <p id="hiddenHint" hidden>这只宠物已隐藏，打开「显示宠物」即可恢复。</p>
+  </section>
+  <div class="foot"><button id="reset"><svg><use href="#resetIcon"/></svg>还原当前宠物</button></div>
+ </aside>
+</main>
+<div id="message" role="alert" hidden><span></span><button aria-label="关闭消息">×</button></div>
+<script type="module" src="/studio.mjs"></script>
+</body></html>
