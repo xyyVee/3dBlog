@@ -224,13 +224,13 @@ export function makeRituals(tray,f,cup,plant,tools,mill,state,reach){
   leaf.rotation.y=.72-i*1.1
  }
  const teaRipple=ripple(tea,0xfffee1),lineA=v(),lineB=v();
- function steep(t,level,y,active,show){
+ function steep(t,level,y,active,show,travel){
   teaRig.visible=active||show;tea.visible=show&&level>.001;
   if(tea.visible){
    diffuse(active?t:1);
    const settle=active?ease(t,.736,.847):1;
    lemon.visible=settle>0;
-   lemon.position.set(.047+side*(1-settle)*1.65,.005+(1-settle)*.55+.012*Math.sin(settle*pi),-.04);
+   lemon.position.set(.047+(1-settle)*travel,.005+(1-settle)*.55+.012*Math.sin(settle*pi),-.04);
    lemon.rotation.set((1-settle)*1.17,.25+(1-settle)*1.4,0);
    teaRipple(active&&t>.297&&t<.91?((t>.836?t-.836:t-.297)*9)%1:-1,0,0,0,.117)
   }
@@ -256,7 +256,7 @@ export function makeRituals(tray,f,cup,plant,tools,mill,state,reach){
   if(pot.visible){
    const approach=ease(t,.194,.294)*(1-ease(t,.56,.681));
    const tilt=ease(t,.268,.368)*(1-ease(t,.474,.556));
-   nozzle.set(.029+side*(.064+(1-approach)*3.2),.52+.29*(1-approach),-.033);
+   nozzle.set(.029+side*.064+(1-approach)*travel,.52+.29*(1-approach),single?.018:-.033);
    hold(pot,spout,nozzle,.061+.84*tilt);
    if(t>.293&&t<.559){
     to.set(.024,y,-.021);
@@ -405,13 +405,21 @@ export function makeRituals(tray,f,cup,plant,tools,mill,state,reach){
  }
  function step(t,clock,reduced,camera,turning){
   const a=state.action,key=a?.key,isTea=key==='tea',isCoffee=key==='coffee',preparing=isTea||isCoffee;
-  const watering=key==='plant',doing=watering||preparing;
-  const focusTime=doing&&!reduced&&!turning?ease(t,0,.205)*(1-ease(t,.836,1)):0;
+  const watering=key==='plant';
+  const focusTime=(watering||isCoffee)&&!reduced&&!turning?ease(t,0,.205)*(1-ease(t,.836,1)):0;
+  // Tea stays in the full desk view. Enter from the right, clear of the book.
+  // Measure to the frame edge at cup depth, allowing room for the whole pot.
+  let travel=2.235;
+  if(isTea){
+   focus.copy(cup.position).project(camera);
+   focus.x=1;
+   travel=(focus.unproject(camera).x-cup.position.x)/cup.scale.x+.72
+  }
   const old=preparing&&t<.104;
   const current=old?a.old:state.drink;
   const swap=preparing&&(a.level>0||a.old==='tea');
   const away=swap?ease(t,.01,.101)*(1-ease(t,.108,.192)):0;
-  mug.position.set(away*2.235,.34*Math.sin(away*pi*.5),.227*away);
+  mug.position.set(away*travel,.34*Math.sin(away*pi*.5),.227*away);
   mug.rotation.set(0,0,-side*.072*away);
   const sipping=key==='sip'&&!reduced&&!turning;
   foreground=null;
@@ -431,7 +439,7 @@ export function makeRituals(tray,f,cup,plant,tools,mill,state,reach){
    liquid.position.y=y;liquid.scale.setScalar(.813+.177*ease(level,0,.6))
   }
   tend(t,clock,watering);
-  steep(t,level,y,isTea&&!old,current==='tea');
+  steep(t,level,y,isTea&&!old,current==='tea',travel);
   teaRig.position.copy(mug.position).applyQuaternion(cup.quaternion);
   teaRig.quaternion.copy(cup.quaternion).multiply(mug.quaternion).multiply(cupInverse);
   filterCoffee(t,y,clock,isCoffee&&!old);

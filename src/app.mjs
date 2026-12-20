@@ -1,5 +1,5 @@
 import {createPetQueue,petSettings,adjustPet} from './pets.mjs'
-import {tr,localeParams,localizePage} from './i18n.mjs'
+import {tr,language,localeParams,localizePage} from './i18n.mjs'
 import {harborPlay} from './harbor.mjs'
 import {readingDesk,makeStudyRenderer,deskView} from './desk.mjs'
 import {MAX_ZOOM,makeInspector,cargoSerial} from './lens.mjs';
@@ -8,8 +8,9 @@ import {bayLights,portPoint,bayView,shoreView,localView} from './coast.mjs';
 import {build} from './world.mjs';
 import {caption,clamp,ease,mix,approachView,cameraPose,durationFor} from './motion.mjs';
 import {entries,catalog,sections,bySection,filterEntries} from './catalog.mjs';
-import {makeReader,htmlText} from './reader.mjs';
+import {makeReader,htmlText,openProjectBox,projectLinks} from './reader.mjs';
 import {Session} from './controller.mjs';
+import {createMetrics,bindMetrics,createContentLikes,contentLikeCSS} from './metrics.mjs';
 // The compiler injects the Three.js loader and local article / image data.
 async function runHarbor(){
  const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
@@ -29,6 +30,19 @@ async function runHarbor(){
  // A shareable inspection angle without another button on the island.
  const preview=typeof PET_STUDIO!=='undefined'&&PET_STUDIO;
  const studio=preview&&window.parent!==window;
+ const measured=typeof WEB_BUILD!=='undefined'&&WEB_BUILD&&!preview&&SITE.features.feedback;
+ const metrics=createMetrics(measured);
+ const likes=measured?createContentLikes(language):undefined;
+ if(measured){
+  bindMetrics(metrics);
+  const rules=document.createElement('style');rules.textContent=contentLikeCSS;document.head.append(rules)
+ }
+ let started=false,background='';
+ const sceneName=()=>['villa','desk','harbor'][sceneMode]||'bay';
+ function showScene(){
+  if(!started)return;
+  background=sceneName();metrics.view(background)
+ }
  const tellStudio=(type,key)=>{if(studio&&!dead)window.parent.postMessage({type,key},location.origin)};
  const pagePath=preview?location.pathname.replace(/^\/preview\/[^/]+/,''):location.pathname;
  let portrait=petSettings('collie').model!=='off'&&localeParams.get('view')==='collie'&&pagePath!=='/desk'&&pagePath!=='/villa';
@@ -42,7 +56,8 @@ async function runHarbor(){
  }
  const mail=$('#shipMail'),crewDialog=$('#crewDialog');
  localizePage(()=>({backTo:sceneMode??route,reading:story.open?story.dataset.entry:'',sky:lightClock.mode,rate:player.speed,paused:Number(player.reduced),indexOpen:Number(directory.open)}));
- const open=()=>story.open||directory.open||mail.open||crewDialog.open,display=makeReader(story,directory,player);
+ const open=()=>story.open||directory.open||mail.open||crewDialog.open,display=makeReader(story,directory,player,
+   v=>v?metrics.view('post',v.key):metrics.view('about'),metrics.click,likes);
  function read(v,animate=false){
   closeCatNote();
   player.pending=false;
@@ -50,23 +65,29 @@ async function runHarbor(){
   story.dataset.enter=animate&&!player.reduced?(v?.route===1?'page':'box'):'direct';
   display(v);
  }
+ const boxAction=(entry,fallback=choose)=>openProjectBox(entry,PROJECTS[entry.key],fallback);
+ const boxLabels=new Map(bySection(2).map(item=>{
+  const link=projectLinks(PROJECTS[item.key]).find(l=>l.event!=='project.source');
+  return [item.key,(link?link.label+' ↗':tr('取箱阅读'))+' '+item.short]
+ }));
  const verbs=[tr('取卡'),tr('翻页'),tr('取箱')];
  const inRoom=()=>sceneMode===0||sceneMode===1;
  function results(){
   const list=filterEntries(entries,query.value),box=$('#results');
   box.replaceChildren();box.scrollTop=0;write('#count',list.length+' / '+entries.length);
-  if(!list.length){box.textContent=tr('没有找到相关内容。试试「屋檐下」或「实验室」。');return}
+  if(!list.length){box.textContent=tr('没有找到相关内容。试试「屋檐下」或「技术」。');return}
   for(const v of list){
    const row=document.createElement('div');row.className='result';
-   const direct=document.createElement('button');direct.className='paper';direct.onclick=()=>read(v);
-   direct.innerHTML='<span class="serial">'+htmlText(sections[v.route].place+' / '+v.category+' · '+v.code)+(v.type==='album'?tr(' · 示例'):'')+'</span><b>'+htmlText(v.title)+'</b>';
-   const send=document.createElement('button');send.className='send';send.textContent=verbs[v.route]+' '+times(durationFor(v.route,v.slot));send.hidden=dead;
+   const direct=document.createElement('button');direct.className='paper';direct.dataset.key=v.key;direct.onclick=()=>read(v);
+   direct.innerHTML='<span class="serial">'+htmlText(sections[v.route].place+' / '+v.category+' · '+v.code)+'</span><b>'+htmlText(v.title)+'</b>';
+   const send=document.createElement('button');send.className='send';send.dataset.key=v.key;send.textContent=verbs[v.route]+' '+times(durationFor(v.route,v.slot));send.hidden=dead;
    set(send,'aria-label',verbs[v.route]+' '+v.short+' '+times(durationFor(v.route,v.slot)));send.onclick=()=>choose(v);
    row.append(direct,send);box.append(row);
   }
  }
  const libraryBooks=bySection(1).sort((a,b)=>(documents[b.key]?.date??'').localeCompare(documents[a.key]?.date??''));
- const desk=readingDesk($('#readingDesk'),libraryBooks,documents,player,choose,invalidate);
+ const desk=readingDesk($('#readingDesk'),libraryBooks,documents,player,choose,invalidate,
+   forward=>metrics.click(forward?'desk.next':'desk.previous'));
  let windowScene,layout,look=0,aimLook=0;
  const atDesk=()=>sceneMode===1&&!porch&&!flight&&!dead;
  stage.addEventListener('pointermove',e=>{
@@ -79,6 +100,7 @@ async function runHarbor(){
   porch=false;route=r;sceneMode=r;player.id=r;player.s=.365;player.az=player.el=0;
  }
  function visit(r,outdoor=false){
+  if(started)metrics.click(['scene.bay','scene.villa','scene.desk','scene.harbor'][r+1]);
   closeCatNote();
   leavePortrait();
   dismissHint();
@@ -90,6 +112,7 @@ async function runHarbor(){
   if(!keep)desk.reset();
   if(r===1&&!keep){player.browseSeconds=0;player.browseHold=0}
   porch=outdoor&&inRoom();if(r===-1)player.s=1;
+  showScene();
   if(!keep){current=bySection(route)[0]}
   flight=from&&!dead&&!document.hidden&&!player.reduced?{from,time:performance.now(),duration:(r<2&&r>=0?1080:850)/player.speed}:null;
   refresh();invalidate();
@@ -105,7 +128,7 @@ async function runHarbor(){
   if(dead)return read(v);
   player.sync(performance.now());
   if(v.route===1){windowScene?.print(v,documents[v.key])}
-  locate(null);spot.hidden=true;current=v;flight=null;positionRoute(v.route);player.select(v.route,v.slot);
+  locate(null);spot.hidden=true;current=v;flight=null;positionRoute(v.route);player.select(v.route,v.slot);showScene();
   refresh();
   if(stage.getBoundingClientRect().top< -15)window.scrollTo({top:0,behavior:'instant'});
   invalidate();
@@ -121,7 +144,7 @@ async function runHarbor(){
     local.dataset.keys=ids;local.replaceChildren();
     for(const obj of books){
      const v=obj.entry,btn=document.createElement('button');
-     btn.textContent=v.code+' '+v.short;btn.onclick=()=>choose(v);
+     btn.dataset.key=v.key;btn.textContent=v.code+' '+v.short;btn.onclick=()=>choose(v);
      btn.onfocus=()=>{
       locate(v)
      };btn.onblur=()=>locate(null);local.append(btn)
@@ -138,13 +161,13 @@ async function runHarbor(){
   sunMenu.hidden=dead||active||!!lens;
   atlas.hidden=dead||active||!!flight||(!portrait&&sceneMode===-1)||!!lens;
   if(active||dead||flight||sceneMode!==2)queue.hidden=spot.hidden=true;
-  $('#caption').hidden=!active;
-  if(active){
+  $('#caption').hidden=!active||!current;
+  if(active&&current){
    write('#route',sections[id].place+' · '+current.code);
    write('#phase',goal?caption(id,t,current.slot,player.pickupTime):tr('送回原位'));
    places.hidden=true
   }
-  jump.hidden=dead||!active||player.opened;
+  jump.hidden=dead||!active||!current||player.opened;
   set(motion,'aria-pressed',reduced);set(motion,'title',reduced?tr('开启动效'):tr('关闭动效'));
   set(motion,'aria-label',motion.title);
   set($('#motion path'),'d',reduced?'M5 3 17 10 5 17Z':'M5 4h3.5v12H5zm6.5 0H15v12h-3.5z');
@@ -166,16 +189,25 @@ async function runHarbor(){
    const el=document.createElement(tag);el.textContent=text;row.appendChild(el);
   }
   row.style.setProperty('--swatch','#'+item.ink.toString(16).padStart(6,'0'));
-  row.setAttribute('aria-label',item.code+' '+item.short+tr('，取箱阅读'));
-  row.onclick=()=>choose(item);
-  return [item.slot,row];
+  row.setAttribute('aria-label',item.code+' '+boxLabels.get(item.key));
+  row.dataset.key=item.key;row.onclick=()=>boxAction(item);
+  // A project may open its external website directly. Keep the heart separate
+  // so that liking never navigates, even when the queue reorders itself.
+  const pair=document.createElement('div');pair.className='dispatchEntry';pair.append(row);
+  return [item.slot,pair];
  }));
  function updateQueue(state){
-  const show=!lens&&route===2&&!dead&&!flight&&!player.active&&
+  const show=rowsBySlot.size>0&&!lens&&route===2&&!dead&&!flight&&!player.active&&
    (sceneMode===2||sceneMode===null&&player.s<.93);
   const wasHidden=queue.hidden;
   if(wasHidden===show)queue.hidden=!show;
   if(!show)return;
+  if(wasHidden&&likes)for(const item of bySection(2)){
+   const pair=rowsBySlot.get(item.slot);
+   if(pair.childElementCount>1)continue;
+   const slot=document.createElement('div');slot.className='dispatchLike';pair.append(slot);
+   likes(slot,item.key,item.title,sceneName)
+  }
   const stopped=player.patrolPaused||player.reduced;
   hold.hidden=player.reduced;
   set(hold,'aria-label',stopped?tr('继续巡航'):tr('暂停巡航'));
@@ -191,7 +223,7 @@ async function runHarbor(){
   const animate=!wasHidden&&!stopped&&before[1]===buttons[0];
   leading=state.held;
   for(const [i,b] of buttons.entries()){
-   set(b,'aria-current',listed&&i===0);
+   set(b.firstElementChild,'aria-current',listed&&i===0);
    if(roll.children[i]!==b)roll.insertBefore(b,roll.children[i]||null);
    b.getAnimations?.().forEach(a=>a.cancel());
    if(animate&&b.animate){
@@ -205,7 +237,7 @@ async function runHarbor(){
      {duration:480/player.speed,easing:'cubic-bezier(.25,.68,.27,1)'});
    }
   }
-  if(before.includes(focus)&&focus!==document.activeElement)focus.focus({preventScroll:true});
+  if(focus!==document.activeElement&&before.some(row=>row.contains(focus)))focus.focus({preventScroll:true});
  }
  const locator=$('#locator'),panel=$('#lensPanel'),ring=$('#focusRing');
  const projectPick=$('#bayRow'),one=$('#oneBox'),showLocator=$('#showLocator');
@@ -280,7 +312,8 @@ async function runHarbor(){
   const serial=project?project.code+' · '+project.short:cargoSerial(b);
   $('#serialNo').hidden=!solo&&!chosen;
   write('#serialNo',serial);
-  locator.hidden=!showPick;set(showLocator,'aria-expanded',showPick);
+  showLocator.hidden=!rowsBySlot.size;
+  locator.hidden=showLocator.hidden||!showPick;set(showLocator,'aria-expanded',!locator.hidden);
   write('#showLocator',showPick?tr('收起箱位'):tr('选择箱位'));
   if(projectPick.value!==(project?.key||''))projectPick.value=project?.key||'';
   one.hidden=!solo&&!chosen;
@@ -302,7 +335,11 @@ async function runHarbor(){
   Object.assign(ring.style,{width:dw+6+'px',height:dh+6+'px',left:x-3+'px',top:y-3+'px'})
  }
  function dockInput(){return world&&!dead&&!flight&&!player.active&&route===2&&(sceneMode===2||sceneMode===null&&player.s<.91)}
+ let lastZoom=-Infinity;
  function zoomAt(x,y,f){
+  const now=performance.now();
+  if(now-lastZoom>480)metrics.click('camera.zoom');
+  lastZoom=now;
   if(portrait){span=clamp(span/f,.51,3.8);invalidate();return true}
   const rect=canvas.getBoundingClientRect();
   if(!lens){if(f<=1)return false;beginLens();if(!lens)return false}
@@ -328,16 +365,18 @@ async function runHarbor(){
   canvas.focus({preventScroll:true});invalidate()
  };
  let target=null;
- spot.onclick=()=>{if(target)choose(target)};
+ spot.onclick=()=>{if(target)boxAction(target)};
  function positionSpot(){
   if(lens||!world||player.active||dead||flight||marked||sceneMode!==2&&!(sceneMode===null&&Math.abs(player.s-.365)<.02)){spot.hidden=true;return}
   target=bySection(2).find(v=>v.slot===liveState?.held);
+  if(!target){spot.hidden=true;return}
   const crate=world.allBoxes.find(b=>b.entry===target);
   if(!crate){spot.hidden=true;return}
   const point=crate.load.getWorldPosition(new T.Vector3());point.y+=1.02;point.project(world.camera);
   if(Math.abs(point.x)>.98||Math.abs(point.y)>.94||point.z>1){spot.hidden=true;return}
   const w=stage.clientWidth,h=stage.clientHeight,x=(point.x+1)*w/2,y=(1-point.y)*h/2;
-  write('#spotlight span',target.short);set(spot,'aria-label',tr('取箱阅读 ')+target.short);
+  if(spot.dataset.key!==target.key)spot.dataset.key=target.key;
+  write('#spotlight span',target.short);set(spot,'aria-label',boxLabels.get(target.key));
   spot.hidden=false;
   // Keep the label attached below the box during the entire sweep. Slide
   // the label along the leader at the edges instead of flipping it mid-air.
@@ -366,6 +405,7 @@ async function runHarbor(){
   marked=item;
   finder.hidden=true;positionSpot();
   if(lens||!world||!item||player.active||dead||open()||sceneMode===-1||flight||porch)return;
+  if(finder.dataset.key!==item.key)finder.dataset.key=item.key;
   const obj=world.allBoxes.find(b=>b.entry===item);
   if(!obj)return;
   const point=obj.load.getWorldPosition(new T.Vector3());point.y+=route===2?2.38:obj.slim?.69:1.04;point.project(world.camera);
@@ -387,7 +427,7 @@ async function runHarbor(){
   finder.style.top=Math.max(68,y)+'px';finder.hidden=false;
   write('#finder',item.code+'　'+item.short);
  }
- finder.onclick=()=>{if(marked)choose(marked)};
+ finder.onclick=()=>{if(marked)boxAction(marked)};
  // The model and its light share a destination. Re-test each rendered
  // pose so a stationary mouse can also notice the moving arm.
  const lamps=[...places.querySelectorAll('button')].sort((a,b)=>a.dataset.place-b.dataset.place);
@@ -453,6 +493,8 @@ async function runHarbor(){
   note.style.setProperty('--space',Math.floor(h-bottom-12)+'px')
  }
  function activateItem(item,keyboard=false){
+  metrics.click(item.kind==='pet'?{collie:'pet.collie',maine:'pet.maine',silver:'pet.silver'}[item.key]:
+   {gull:'bay.gull',boat:'bay.boat',worker:'worker.greet',truck:'harbor.truck'}[item.kind]);
   player.sync(performance.now());aimAnim=null;play.activate(item);
   if(item.kind!=='pet'||!showCatNote(item)){closeCatNote();return}
   noteTrigger=keyboard?item.button:canvas;notePet=item;
@@ -626,7 +668,7 @@ async function runHarbor(){
   const phase=lightClock.read(clock,reduced);
   document.body.classList.toggle('moonlight',skyAt(phase).night>.46);
   const gallery=sceneMode===0&&!porch&&!flight&&id===0;
-  const drawWorld=()=>world.show(aspect,s,t,id,clock,az,el,current.slot,view,phase,active?player.pickupTime:player.patrolSeconds,canvas.clientWidth);
+  const drawWorld=()=>world.show(aspect,s,t,id,clock,az,el,current?.slot??0,view,phase,active?player.pickupTime:player.patrolSeconds,canvas.clientWidth);
   if(atDesk()){
    windowScene.distant(1,layout,now,phase,dirty,()=>{liveState=drawWorld()})
   }else{
@@ -660,7 +702,7 @@ async function runHarbor(){
   else if(lens&&mouse&&!hoverFrame)updateHint();
   dirty=false;
   if(!player.playing)clearTimeout(deadline);
-  if(!open()&&player.consumeOpen()){read(current,true);return}
+  if(current&&!open()&&player.consumeOpen()){read(current,true);return}
   if(play.animating||aimAnim||flight||(!paused&&lightClock.fade)||!paused&&(player.playing||(!reduced&&!player.opened&&(!inRoom()||porch||route===1&&!player.browsePaused||route===0||lightClock.mode==='auto'))))request();else last=0;
  }
  function resize(){
@@ -677,14 +719,14 @@ async function runHarbor(){
   const waiting=player.pending;
   dead=true;player.home();flight=null;clearTimeout(deadline);cancelAnimationFrame(frame);
   for(const a of [canvas,atlas,jump,places])a.hidden=true;
-  $('#index').hidden=$('#warning').hidden=false;refresh();if(directory.open)results();else if(waiting&&!story.open)read(current);
+  $('#index').hidden=$('#warning').hidden=false;refresh();if(directory.open)results();else if(waiting&&current&&!story.open)read(current);
  }
  const action=fn=>()=>{player.sync(performance.now());fn();refresh();invalidate()};
  const freeCamera=()=>{
   closeCatNote();
   leavePortrait();
   const replace=sceneMode===-1||inRoom();sceneMode=null;flight=null;porch=false;
-  if(replace){route=2;player.id=2;current=bySection(2)[0];}
+  if(replace){route=2;player.id=2;current=bySection(2)[0];showScene()}
  };
  function seek(t){if(!player.active)freeCamera();player.seek(t)}
  function shot(s){if(s===1){mapView();return}freeCamera();player.visit(s)}
@@ -725,6 +767,8 @@ async function runHarbor(){
  media.addEventListener('change',e=>{player.preferences(e.matches);refresh();invalidate()});
  directory.onclose=()=>{refresh();invalidate()};
  story.onclose=()=>{
+  // Closing a reader reveals the same scene. Count it only on a direct post landing.
+  metrics.view(background||sceneName(),'',!background);background||=sceneName();
   if(player.active){
    player.mark=performance.now();locate(null);flight=null;lastView=null;
    player.home();if(route!==1)positionRoute(route);
@@ -805,6 +849,7 @@ async function runHarbor(){
   if(!drag||drag.id!==e.pointerId)return;
   const x=e.clientX-drag.x,y=e.clientY-drag.y;
   if(!drag.moved&&Math.hypot(x,y)<drag.threshold)return;
+  if(!drag.moved&&(lens||!player.active))metrics.click('camera.drag');
   drag.moved=true;
   if(lens){
    aimAnim=null;
@@ -823,7 +868,9 @@ async function runHarbor(){
   if(lens?.single){
    // A click must both start and end on the same visible project box.
    const r=canvas.getBoundingClientRect();
-   if(project&&scope.projectAt(rayAt(e.clientX-r.left,e.clientY-r.top,r.width,r.height))===project)read(project);
+   if(project&&scope.projectAt(rayAt(e.clientX-r.left,e.clientY-r.top,r.width,r.height))===project){
+    metrics.click('lens.read',project.key);boxAction(project,read)
+   }
    return
   }
   if(player.active&&route===1)return;
@@ -848,17 +895,23 @@ async function runHarbor(){
    if(!hit)return;
    const belongsTo=obj=>{for(let node=hit.object;node;node=node.parent)if(node===obj)return true;return false};
    const box=world.freightBoxes.find(v=>belongsTo(v.load));
-   if(box){choose(box.entry);return}
-   if(hit.object===world.batch){if(!lens)beginLens();focusBox(world.crates[hit.instanceId]);return}
+   if(box){metrics.click('harbor.box',box.entry.key);boxAction(box.entry);return}
+   if(hit.object===world.batch){metrics.click('harbor.stack');if(!lens)beginLens();focusBox(world.crates[hit.instanceId]);return}
    const part=belongsTo(c.grab)?'grab':belongsTo(c.wrist)||belongsTo(c.reelhead)?'wrist':belongsTo(c.elbow)?'elbow':belongsTo(c.anchor)?'turret':null;
-   if(part)followJoint(part);
+   if(part){
+    metrics.click({grab:'crane.grab',wrist:'crane.wrist',elbow:'crane.elbow',turret:'crane.turret'}[part]);
+    followJoint(part)
+   }
    return
   }
   const picked=world.allBoxes.filter(v=>v.entry?.route===route&&v.load.visible).map(v=>({v:v.entry,hit:ray.intersectObject(v.load,true).find(h=>h.object.visible)})).filter(h=>h.hit).sort((a,b)=>a.hit.distance-b.hit.distance)[0];
-  if(picked){if(player.active&&picked.v===current)read(current);else choose(picked.v)}
+  if(picked){
+   metrics.click(['villa.card','desk.book','harbor.box'][picked.v.route],picked.v.key);
+   boxAction(picked.v,player.active&&picked.v===current?read:choose)
+  }
  };
  document.addEventListener('keydown',e=>{
-  if(notePet&&e.key==='Escape'){e.preventDefault();dismissCatNote();return}
+  if(notePet&&e.key==='Escape'){e.preventDefault();metrics.click('cat.dismiss');dismissCatNote();return}
   if(play?.sailing){
    if(!mail.open&&!crewDialog.open&&e.key==='Escape'){e.preventDefault();play.cancel()}
    return
@@ -879,7 +932,7 @@ async function runHarbor(){
     invalidate()
    }else if(e.key==='+'||e.key==='=')lensZoom(1.3);
    else if(e.key==='-')lensZoom(1/1.3);
-   else if(e.key==='Enter'&&lens.single&&lens.project){if(!e.repeat&&!open())read(lens.project)}
+   else if(e.key==='Enter'&&lens.single&&lens.project){if(!e.repeat&&!open()){metrics.click('lens.read',lens.project.key);boxAction(lens.project,read)}}
    else if(e.key==='Enter'&&chosen){if(!e.repeat)toggleOne()}
    else if(e.key==='0')$('#fit').click();
    else return;
@@ -890,7 +943,7 @@ async function runHarbor(){
   player.sync(performance.now());
   if(portrait&&['Enter','+','=','-','ArrowUp','ArrowDown'].includes(e.key)){
    e.preventDefault();
-   if(e.key==='Enter')play.activate(world.animals.find(pet=>pet.key==='collie'));
+   if(e.key==='Enter')activateItem(world.animals.find(pet=>pet.key==='collie'));
    else zoomAt(0,0,['-','ArrowDown'].includes(e.key)?.83:1.2);
    return
   }
@@ -900,8 +953,15 @@ async function runHarbor(){
   }
   if(player.active&&route===1&&player.goal===0){if(e.key==="Enter")jump.click();return}
   switch(e.key){
-   case 'Enter':if(player.active)read(current);else if(!queue.hidden)roll.firstElementChild?.click();else if(inRoom())choose(world.rooms.items.find(b=>b.entry?.route===route).entry);break;
-   case ' ':player.preferences(!player.reduced);break;
+   case 'Enter':
+    if(player.active&&current){metrics.click('animation.skip');read(current)}
+    else if(!queue.hidden)roll.firstElementChild?.firstElementChild?.click();
+    else if(inRoom()){
+     const item=world.rooms.items.find(b=>b.entry?.route===route)?.entry;
+     if(item){metrics.click(route===0?'villa.card':'desk.book',item.key);choose(item)}
+    }
+    break;
+   case ' ':metrics.click(player.reduced?'animation.on':'animation.off');player.preferences(!player.reduced);break;
    case '1':case '2':case '3':visit(3-Number(e.key));break;
    case 'Home':shot(0);break;
    case 'End':shot(1);break;
@@ -932,7 +992,7 @@ async function runHarbor(){
  }
  window.addEventListener('pagehide',e=>{
   if(!e.persisted){
-   dead=true;window.removeEventListener('message',studioMessage);
+   dead=true;metrics.dispose();window.removeEventListener('message',studioMessage);
    clearTimeout(deadline);cancelAnimationFrame(frame);play?.dispose();windowScene?.release();world?.release();web?.dispose()
   }
  });
@@ -988,7 +1048,11 @@ async function runHarbor(){
   }
  }catch(err){console.error(err);fallback()}
  const previousEntry=localeParams.get('reading')??/^\/posts\/([^/]+)\/?$/.exec(location.pathname)?.[1];
+ started=true;
  if(previousEntry==='about'||catalog.has(previousEntry))requestAnimationFrame(()=>read(catalog.get(previousEntry)));
- else if(localeParams.get('indexOpen')==='1')requestAnimationFrame(()=>$('#index').click())
+ else{
+  showScene();
+  if(localeParams.get('indexOpen')==='1')requestAnimationFrame(()=>$('#index').onclick())
+ }
 }
 runHarbor();

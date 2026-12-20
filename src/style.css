@@ -86,6 +86,7 @@ article pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 .demo label{display:block;margin:10px 0;font-size:15px}.demo input{accent-color:var(--ink)}
 .demo p,.imagebar,.remark{font-size:14px;color:var(--muted)}
 .demo p b{color:var(--ink)}.fail{color:#a0391b}
+.articleCover{display:block;max-width:100%;height:auto;margin:1.3em auto;border-radius:6px}
 .photo{width:100%;display:block;border-radius:4px}
 .zoomable{overflow:auto;max-height:70svh}.zoomable button{display:block;width:100%;cursor:zoom-in}.zoomable .zoom{width:155%;cursor:zoom-out}
 @media(min-width:1200px){#cards.full{grid-template-columns:repeat(5,minmax(0,1fr))}#cards.full .card{padding:16px 12px;gap:9px}#cards.full svg{width:49px}}
@@ -122,6 +123,11 @@ article pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 #story p{margin:1em 0}
 #folio{display:flex;align-items:center;color:var(--accent);font:700 12px/1.6 ui-monospace,monospace;letter-spacing:1.2px;gap:14px}
 #folio:before{content:"";width:46px;height:13px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 7px,currentColor 7px 10px,transparent 10px 13px)}
+.projectLinks{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.projectLinks a{display:inline-flex;align-items:center;min-height:44px;padding:8px 17px;font-size:15px;font-weight:600;line-height:1.35;text-decoration:none;border:1px solid var(--accent);border-radius:8px;color:var(--accent)}
+.projectLinks a:first-child{background:var(--accent);color:white}
+.projectLinks a:hover{text-decoration:underline;text-underline-offset:3px}
+.projectLinks a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .projectFacts{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0;border-block:1px solid var(--line);padding:17px 0;gap:13px}
 .projectFacts b,.projectFacts span{display:block}.projectFacts b{font-size:17px;color:var(--accent)}.projectFacts span{font-size:15px;color:var(--muted)}
 #story:is([data-kind=comic],[data-kind=album]) article{max-width:none;padding:26px 4% 48px}
@@ -173,6 +179,9 @@ article pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 #spotlight:after{width:6px;height:6px;box-shadow:0 0 0 3px #fffef257,0 1px 3px #172e35bf}
 #story .close{min-height:40px}
 #story #heading{overflow-wrap:anywhere}
+.storyMeta{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.storyMeta #folio{min-width:0;overflow-wrap:anywhere}
+#storyLike{margin-left:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #indoors{flex:1;font-weight:500;letter-spacing:.06em}
 #stage{height:clamp(344px,min(59svh,55vw),960px)}
@@ -256,6 +265,26 @@ body:has(#motion[aria-pressed=true]) #times svg{animation:none}
 #roll [aria-current=true] small:before{filter:none}
 #roll [aria-current=true] i{opacity:1}
 #roll button[aria-current=true]:hover{background:#ffdda0}
+#roll .dispatchEntry{display:flex;align-items:center;gap:2px}
+#roll .dispatchEntry>button{min-width:0;flex:1}
+#roll .dispatchEntry>button span{overflow:hidden;text-overflow:ellipsis}
+#roll .dispatchLike{flex:none}
+#roll button.contentLike{width:auto;min-width:40px;height:2.96em;min-height:34px;padding:0 5px;gap:4px;justify-content:center;letter-spacing:0;border:0;background:transparent;color:#fff4db;font:600 12px/1 system-ui,sans-serif}
+#roll .contentLike .likeText{display:none}
+#roll .contentLike svg{color:#ffd7b7;width:16px;height:16px}
+#roll .contentLike[aria-pressed=true] svg{color:#ff896f}
+#roll button.contentLike:hover{background:#ffffff20}
+#roll button.contentLike[data-status=error]{color:#ffce90}
+@media(max-width:900px){
+ #roll .dispatchEntry>button{padding-inline:5px;gap:4px}
+ #roll button.contentLike{font-size:11px;padding-inline:3px;min-width:35px}
+ #roll .dispatchEntry>button i{display:none}
+}
+@media(max-width:500px){
+ #roll .dispatchEntry>button{padding-inline:4px}
+ #roll .dispatchEntry:has(.dispatchLike) small{display:none}
+ #roll button.contentLike{padding-inline:2px}
+}
 #spotlight.under{transform:none}
 #spotlight.under:before{height:var(--tether);width:1px;left:var(--pin-x);top:calc(-1 * var(--tether))}
 #spotlight.under:after{top:calc(-1 * var(--tether));left:var(--pin-x)}

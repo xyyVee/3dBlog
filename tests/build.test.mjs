@@ -79,3 +79,26 @@ test('other directories remain untouched and a secondary site cannot request own
  assert.match(build().stderr,/个人素材/);
  assert.equal(read(join(web,'notes.txt')),'local');
 });
+
+test('project links survive static, offline and editor builds without leaking extra fields',t=>{
+ const {root,build,web,offline}=station(t);
+ const file=join(root,'content/pocket-map/project.json');
+ const details={facts:[],log:'first-light',remark:'',websiteUrl:'https://example.org/?a=1&b=2',privateNote:'DRAFT_ONLY'};
+ writeFileSync(file,JSON.stringify(details));
+ const result=build();
+ assert.equal(result.status,0,result.stderr);
+ for(const dir of [web,offline]){
+  const html=read(join(dir,'index.html'));
+  const project=JSON.parse(html.match(/^const PROJECTS=(.*);$/m)[1])['pocket-map'];
+  assert.equal(project.websiteUrl,details.websiteUrl);
+  assert.ok(!html.includes(details.privateNote));
+ }
+ const article=JSON.parse(read(join(web,'articles.json'))).find(a=>a.id==='pocket-map');
+ assert.equal(article.websiteUrl,details.websiteUrl);
+ assert.ok(!('privateNote' in article));
+ const plain=read(join(web,'read/pocket-map.html'));
+ assert.ok(plain.includes('href="https://example.org/?a=1&amp;b=2">官方网站'));
+ writeFileSync(file,JSON.stringify({...details,websiteUrl:'javascript:void(0)'}));
+ assert.match(build().stderr,/Invalid project URL/);
+ assert.equal(read(join(web,'read/pocket-map.html')),plain);
+});

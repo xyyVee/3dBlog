@@ -3,11 +3,11 @@ import {readFileSync,lstatSync,realpathSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import {stripTypeScriptTypes} from 'node:module';
 import {join} from 'node:path';
-import {htmlText} from './reader.mjs';
+import {htmlText,renderPost,projectFields,projectLink} from './edition.mjs';
 
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
-const merge=files=>files.map(f=>read(f+'.mjs').replace(/^import .*$/gm,'').replace(/^export /gm,'')
+const merge=files=>files.map(f=>read(f+'.mjs').replace(/^import .*$/gm,'').replace(/^export \{[^}\n]+\};?$/gm,'').replace(/^export /gm,'')
  .replace("typeof SITE==='undefined'?loadSite(new URL('../',import.meta.url)):SITE","SITE")).join('\n');
 
 const originals={
@@ -90,7 +90,7 @@ function optional(file){
 }
 
 function localText(root,rows){
- const captions=Object.create(null),projects=Object.create(null),labels=[];
+ const captions=Object.create(null),projects=Object.create(null),projectUrls=Object.create(null),labels=[];
  const array=file=>{
   const rows=JSON.parse(optional(file)??'[]');
   if(!Array.isArray(rows)||rows.some(row=>typeof row!=='string'||row.split('|').length!==4||row.split('|').some(x=>!x.trim()||/[<>&\r\n]/.test(x))))throw Error('Invalid translation '+file);
@@ -103,10 +103,17 @@ function localText(root,rows){
   labels.push(...array(join(dir,'labels.json')));
   const project=optional(join(dir,'project.json'));
   if(project){
-   const {facts,log,remark}=JSON.parse(project);
+   const details=JSON.parse(project);
+   const {facts,log,remark}=details;
    if(!Array.isArray(facts)||!facts.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(s=>typeof s==='string'))||
       typeof log!=='string'||typeof remark!=='string')throw Error('Invalid project details '+id);
-   projects[id]={log,facts,remark};
+   const urls={};
+   for(const name of Object.keys(projectFields)){
+    const url=projectLink(details[name]);
+    if(url)urls[name]=url;
+   }
+   projectUrls[id]=urls;
+   projects[id]={log,facts,remark,...urls};
   }
   const chart=optional(join(dir,'captions.json'));
   if(chart){
@@ -115,12 +122,12 @@ function localText(root,rows){
    captions[id]=lines;
   }
  }
- return {captions,labels,projects,about:about.map(x=>x.split('|')[0])};
+ return {captions,labels,projects,projectUrls,about:about.map(x=>x.split('|')[0])};
 }
 
 export function render({site,root,content,writeAsset,preview,petData,studio=false}){
  const {rows,docs,translations}=content;
- const {captions,labels,about,projects}=localText(root,rows);
+ const {captions,labels,about,projects,projectUrls}=localText(root,rows);
  const terms=new Set();
  for(const row of labels){
   const key=row.split('|',1)[0];
@@ -165,7 +172,8 @@ export function render({site,root,content,writeAsset,preview,petData,studio=fals
   merge(['i18n','catalog','motion','sunlight','pets','coast','stacks','coastal','rooms','dockhands','world','lens']),
   'const documents='+json(docs),...(preview?[]:['const articleLocales='+json(translations),
   'for(const [key,doc] of Object.entries(documents))doc.body=articleLocales[key]?.[language]||doc.body',labs,
-  merge(['controller','reader','volume','taste','rituals','cafe','studio','desk','feedback','pet-recordings','harbor','app'])])
+  String(htmlText),String(renderPost),
+  merge(['controller','reader','volume','taste','rituals','cafe','studio','desk','metrics','feedback','pet-recordings','harbor','app'])])
  ].join(';\n');
  const repo=site.githubRepository,owner=repo?.split('/')[0];
  const fields={SITE_NAME:htmlText(site.siteName),SHORT_NAME:htmlText(site.shortName),AUTHOR:htmlText(site.author),
@@ -178,5 +186,5 @@ export function render({site,root,content,writeAsset,preview,petData,studio=fals
   .replace('</noscript>',()=>links+'</noscript>')
   .replace('<!-- THREE_LICENSE -->',()=>('<!--\n'+read('three-r165.LICENSE.txt')+'\n-->'))
   .replace('/* APP */',()=>code+'\n');
- return {html,media};
+ return {html,media,projectUrls};
 }

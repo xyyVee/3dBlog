@@ -573,10 +573,49 @@ export function meadowCollie(island,h,ground){
   const face=joint(body,origin,skull,'Collie face'),tail=joint(body,origin,haunch,'Brush');
   const ears=[],legs=[];
   face.scale.set(1.18,1.1,.922);
+  // The simple dog and the first frame of a streamed dog have no photos.
+  // Paint their existing UV charts once, so the guard hairs pick up the
+  // same markings as the moving skin. Coordinates are in the source charts.
+  function fallbackAtlas(portrait){
+   const w=256,h=portrait?256:128,scale=(portrait?1254:1774)/w;
+   const data=new Uint8Array(w*h*4);
+   const black=0x1e222b,white=0xf6f3eb;
+   function saddle(u,v){
+    // The chin and breast use the far right of the chart. The plume
+    // and hind paw share the bottom left, with the same white tips.
+    const ruff=692-.25*(v-245)+9*sin(v*.05);
+    if(u>ruff||v>578+26*sin(u*.035))return white;
+    if(u>430&&v>458+.0008*(u-480)**2)return white;
+    return black
+   }
+   function blaze(u,v){
+    if(v>805)return 0xe27983; // tongue
+    const dx=u-650,eye=abs(dx)-171,dy=v-380;
+    if((eye/53)**2+(dy/39)**2<1){
+     if((eye+10)**2+(dy+12)**2<9**2)return white;
+     const r=eye**2+dy**2;
+     return r>18**2&&r<33**2?(dy<0?0x563623:0x996238):0x100f16
+    }
+    // The muzzle shifts to the right in the frontal UV chart.
+    const x=abs(dx+22*(1-ease(v,158,327))-61*ease(v,399,630));
+    if((x/99)**2+((v-665)/58)**2<1)return v<637?0x373a40:0x15151b;
+    const stripe=31+47*bell(v-172,115)+142*ease(v,387,590)+44*ease(v,663,756)+4*sin(.055*v);
+    return x<stripe?white:black
+   }
+   const paint=portrait?blaze:saddle;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=4*((h-1-y)*w+x);
+    const rgb=paint((x+.5)*scale,(y+.5)*scale);
+    data[i]=rgb>>16;data[i+1]=(rgb>>8)&255;data[i+2]=rgb&255;data[i+3]=255
+   }
+   const map=new T.DataTexture(data,w,h);
+   map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;
+   return map
+  }
   function fabric(key){
    const im=pictures[key];
-   const map=im?new T.Texture(im):null;
-   if(map){map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;map.needsUpdate=true}
+   const map=im?new T.Texture(im):fallbackAtlas(key==='collie-face');
+   map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;map.needsUpdate=true;
    return new T.MeshStandardMaterial({map,roughness:.96,vertexColors:true});
   }
   const coat=fabric('collie'),mask=fabric('collie-face');

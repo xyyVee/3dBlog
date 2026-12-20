@@ -5,7 +5,7 @@ import {tr} from './i18n.mjs'
 export const sections=[
  {key:'life',name:tr('生活'),place:tr('度假岛'),title:tr('海边别墅'),color:'#177461',sub:tr('屋檐下'),stamp:'LIFE'},
  {key:'writing',name:tr('博客'),place:tr('度假岛'),title:tr('灯塔书屋'),color:'#305884',sub:tr('技术与思考'),stamp:'JOURNAL'},
- {key:'work',name:tr('项目'),place:tr('主岛'),title:tr('作品码头'),color:'#b04425',sub:tr('产品与实验'),stamp:'WORK'}
+ {key:'work',name:tr('项目'),place:tr('主岛'),title:tr('作品码头'),color:'#b04425',sub:tr('产品与开发'),stamp:'WORK'}
 ];
 export const types={
  product:[tr('独立产品'),'P','STUDIO',0xe55c29,0xff8840,tr('查看项目')],

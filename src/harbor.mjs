@@ -240,7 +240,7 @@ export function harborAudio(){
   dispose(){custom?.pause();ctx?.close().catch(()=>{})}
  }
 }
-export function harborPlay(world,player,invalidate){
+export function harborPlay(world,player,invalidate,mailRequest){
  const stage=document.getElementById('stage'),note=document.getElementById('freightNote');
  const crew=document.getElementById('crewDialog'),roster=staffRegistry(world.staff,player,invalidate);
  const letter=document.getElementById('shipMail');
@@ -252,7 +252,7 @@ export function harborPlay(world,player,invalidate){
   document.getElementById('onShift').textContent=world.staff.workers.filter(w=>!w.absent).length+tr(' 人在岗');
   raise.disabled=w.raises>=raiseLimit;
  }
- const feedback=shipFeedback(letter,whistle,language,()=>foldLetter(letter,player));
+ const feedback=shipFeedback(letter,whistle,language,()=>foldLetter(letter,player),mailRequest);
  for(const event of ['submit','cancel'])letter.addEventListener(event,e=>{e.preventDefault();feedback.dismiss()});
  let trip=null,receipt=null;
  function finish(){

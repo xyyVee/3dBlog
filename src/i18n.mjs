@@ -23,8 +23,6 @@ const localeRows=`
 银渐层的 3D 生成建议|シルバーシェーデッドの猫の 3D モデル生成について|실버 셰이디드 고양이 3D 모델 생성 제안|3D modeling tips for the silver shaded cat
 银渐层|シルバーシェーデッド|실버 셰이디드|Silver shaded cat
 请打开新版预览。|新版のプレビューを開いてください。|새 미리보기를 열어 주세요.|Open the updated preview.
-双岛实景|双島の風景|두 섬의 풍경|Twin Isles
-海湾微光|海辺の灯り|만의 불빛|Bay Lights
 双岛海湾|双島の入り江|두 섬의 바다|Twin Isles Bay
 三维场景。拖动转向，方向键调整视角，空格播放，回车进入场景或打开内容。|ドラッグか矢印キーで視点を調整。スペースで再生、Enterで入るか開きます。|드래그나 방향키로 시점을 바꾸고 스페이스로 재생하세요. Enter로 들어가거나 엽니다.|Drag or use arrows to look around. Space plays, Enter visits a place or opens an item.
 双岛|双島|두 섬|Twin Isles
@@ -78,6 +76,7 @@ const localeRows=`
 写给船长…|船長へのひとこと…|선장에게 한마디…|A note for the captain…
 发送建议|提案を送る|의견 보내기|Send suggestion
 收起信件|手紙をしまう|편지 접기|Fold letter
+正在查询投票状态…|投票状況を確認中…|투표 상태 확인 중…|Checking voting status…
 离线预览，投票和建议无法发送。|オフラインのため投票や提案は送信できません。|오프라인이라 투표와 의견을 보낼 수 없어요.|Offline preview. Votes and notes cannot be sent.
 收起信件或发送建议时，才会记录你的选择。|手紙を閉じるか、提案を送ると投票が確定します。|편지를 닫거나 의견을 보내면 투표가 확정돼요.|Your vote counts when you close the letter or send a suggestion.
 每天只能投一次票。|投票は1日1回です。|하루 한 번 투표할 수 있어요.|One vote per day.
@@ -130,7 +129,7 @@ const localeRows=`
 取卡|カードを取る|카드 꺼내기|Take card
 翻页|ページをめくる|페이지 넘기기|Turn page
 取箱|取り出す|꺼내기|Retrieve
-没有找到相关内容。试试「屋檐下」或「实验室」。|見つかりません。「軒下」か「実験室」で検索してみてください。|검색 결과가 없어요. ‘처마 아래’ 또는 ‘실험실’을 검색해 보세요.|No results. Try “Under One Roof” or “Lab”.
+没有找到相关内容。试试「屋檐下」或「技术」。|見つかりません。「軒下」か「技術」で検索してみてください。|검색 결과가 없어요. ‘처마 아래’ 또는 ‘기술’을 검색해 보세요.|No results. Try “Under One Roof” or “Tech”.
 示例|サンプル|예시|Sample
 送回原位|元に戻す|제자리에 놓기|Return
 开启动效|動かす|동작 켜기|Start motion
@@ -201,6 +200,7 @@ const localeRows=`
 本演示|冊デモ|권 미리보기|sample books
 共|全|총|Total
 没有找到文章|記事が見つかりません|글을 찾지 못했어요|No posts found
+还没有发布文章|まだ記事はありません|아직 게시된 글이 없어요|No posts yet
 清除筛选|絞り込みを解除|필터 지우기|Clear filters
 第|第|제|No.
 架|棚|서가|shelf
@@ -212,7 +212,7 @@ const localeRows=`
 博客|ブログ|블로그|Blog
 技术与思考|技術と考察|기술과 생각|Tech and ideas
 主岛|本島|본섬|Main Island
-产品与实验|製品と実験|제품과 실험|Products and experiments
+产品与开发|製品と開発|제품과 개발|Products and development
 独立产品|自主制作|개인 제품|Indie product
 查看项目|作品を見る|작품 보기|View project
 实验室|実験室|실험실|Lab
@@ -261,7 +261,6 @@ const localeRows=`
 双岛 · 阳光下的海湾|双島 · 陽光の入り江|두 섬 · 햇살 아래 바다|Twin Isles · The sunlit bay
 海岬 · 夜里的灯塔书屋|岬 · 夜の灯台文庫|곶 · 밤의 등대 서재|Headland · The library at night
 海滩 · 日落时的度假别墅|浜辺 · 夕日の別荘|해변 · 해 질 녘 별장|Beach · The villa at sunset
-示例相册 · 海湾的三张风景明信片|サンプル写真集 · 入り江の絵はがき3枚|예시 앨범 · 바다 풍경 엽서 세 장|Sample album · Three postcards from the bay
 上一张|前へ|이전|Previous
 下一张|次へ|다음|Next
 点击画面放大或还原|画像をタップして拡大・縮小|눌러서 확대 또는 복원|Tap to zoom in or out

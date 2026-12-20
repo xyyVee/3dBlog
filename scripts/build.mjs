@@ -3,7 +3,8 @@ import {createHash} from 'node:crypto';
 import {join,resolve} from 'node:path';
 import {lstatSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,renameSync,rmSync,writeFileSync} from 'node:fs';
 import {render} from '../src/bundle.mjs';
-import {htmlText as escape,renderPost} from '../src/reader.mjs';
+import {createMetrics,textReaderMetrics,contentLikeCSS,contentLikeRequest,createContentLikes} from '../src/metrics.mjs';
+import {htmlText as escape,renderPost,projectDestinations} from '../src/edition.mjs';
 import {loadContent} from './content.mjs';
 import {readPets} from './pets.mjs';
 import {loadSite} from './site.mjs';
@@ -33,12 +34,19 @@ article{border-block:1px solid #d5c4aa;padding:1.75em 0;margin:1.4em 0}
 h1,h2,h3{font-family:Georgia,"Songti SC",serif;line-height:1.4}h1{font-size:clamp(1.7rem,5vw,2.4rem);margin:.1em 0 .4em}
 h2{font-size:1.36em;margin:1.65em 0 .6em}time,small{color:#82532d}pre{overflow:auto;background:#ede8dc;padding:1rem}
 blockquote{border-left:3px solid #bb623d;margin:1.4em 0;padding-left:1em}img{max-width:100%;height:auto;display:block;margin:1em auto}
+${site.features.feedback?contentLikeCSS:''}
+.textLike{display:inline-block;margin:0 0 .4em;vertical-align:middle}time+.textLike{margin-left:1em}
 </style></head><body><main>
 <header><a href="/">${escape(site.siteName)}</a><span>${escape(site.author)}</span></header>
 <article><h1>${escape(title)}</h1>${date?'<time>'+escape(date)+'</time>':''}
-${picture?'<img alt="'+escape(title)+'" src="'+picture+'">':''}${renderPost(body)}</article>
+${picture?'<img alt="'+escape(title)+'" src="'+picture+'">':''}${projectDestinations(article)}${renderPost(body)}</article>
 <footer><a href="/">返回双岛</a><a href="/posts/${id}">在场景里打开 ↗</a></footer>
-</main></body></html>`;
+</main>
+${site.features.feedback?`<script type="module">${createMetrics}
+${contentLikeRequest}
+${createContentLikes}
+;(${textReaderMetrics})(${JSON.stringify(id)})</script>`:''}
+</body></html>`;
 }
 
 // Only replace directories explicitly created by this command. Finish both builds before swapping.
@@ -87,11 +95,14 @@ try{
  }
  mkdirSync(join(web,'assets'));
  mkdirSync(join(web,'read'));
- const {html,media}=render({site,root,petData,content,writeAsset});
+ const {html,media,projectUrls}=render({site,root,petData,content,writeAsset});
  writeFileSync(join(web,'index.html'),html);
  writeFileSync(join(web,'site-flags.json'),JSON.stringify({feedback:site.features.feedback}));
+ const catalog=Object.values(content.articles).map(({id,scene,type,no,slot,title,short,summary,body,date=''})=>
+  ({id,scene,type,no,slot,title,short,summary,body,date,image:media[id]||'',...projectUrls[id]}));
+ writeFileSync(join(web,'articles.json'),JSON.stringify(catalog));
  writeFileSync(join(web,'asset-manifest.json'),JSON.stringify(assets,null,2)+'\n');
- for(const article of Object.values(content.articles)){
+ for(const article of catalog){
   writeFileSync(join(web,'read',article.id+'.html'),readingPage(article,media));
  }
  const standalone=render({site,root,petData,content}).html;

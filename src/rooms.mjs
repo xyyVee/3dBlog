@@ -363,7 +363,7 @@ export function interiors(h){
   for(const [j,initial] of list.entries()){
    let v=initial;
    const loc=study?layout.positions.get(v.slot):null,traveller=loc&&!loc.face;
-   const x=study?loc.x:(j-2)*2.12,y=study?loc.y:3.58+cos(j*3.41)*.21;
+   const x=study?loc.x:(j-(list.length-1)/2)*2.12,y=study?loc.y:3.58+cos(j*3.41)*.21;
    const book=group(p,x,y,.26);
    const w=study?1.9:1.75,hh=study?2.63:2.24,depth=study?.31:.11;
    const body=group(book),spine=group(book,-w/2,0,depth/2+(study?.066:0));
@@ -408,7 +408,7 @@ export function interiors(h){
     if(!next)return;
     coverCol.color.setHex(paintBook(v));coverArt?.reprint();insidePage?.reprint();lining?.reprint();backTitle?.reprint();sheets.redraw()
    },move(t,aspect=1.77,seconds=0){
-    if(rock){rock(aspect,seconds,t);return}
+    if(rock){rock(seconds,t);return}
     if(!study){
      const u=ease(t,0,.72);
      book.position.set(x*(1-u),y+(3.67-y)*u+.27*sin(u*PI),.26+2.86*u);
@@ -498,6 +498,7 @@ export function interiors(h){
   root.visible=i<2;walls.forEach((v,j)=>v.visible=j===i);
   if(transfer)transfer.load.visible=false;
   if(!root.visible)return;
+  if(i===0)villa?.tick(aspect,seconds);
   for(const obj of items)if(obj.entry.route===i)obj.move(obj.entry.slot===k?t:0,aspect,seconds);
   const u=i===1&&t>0&&bySlot.get(k);
   if(u?.slim){

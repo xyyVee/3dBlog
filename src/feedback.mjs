@@ -1,11 +1,11 @@
 import {tr,previewEdition} from './i18n.mjs'
 
 // A letter is always opened with a clean face. Only eligibility is read.
-export function shipFeedback(letter,whistle,language,close=()=>letter.close()){
+export function shipFeedback(letter,whistle,language,close=()=>letter.close(),transport){
  const options=letter.querySelectorAll('[data-vote]'),msg=letter.querySelector('[role=status]');
  const note=letter.querySelector('#suggestion'),box=letter.querySelector('#reply'),send=letter.querySelector('#postReply');
  const choices=letter.querySelector('fieldset');
- const online=['http:','https:'].includes(location.protocol);
+ const available=typeof transport==='function'||['http:','https:'].includes(location.protocol);
  const thanks=tr('今天已投票，明天再来吧。');
  let vote=null,joking=false,timer,fold,dayTimer,seq=0,queue=Promise.resolve(),status='',posting=false,locked=true,ballot='',sent=false;
  function reflect(){
@@ -17,7 +17,7 @@ export function shipFeedback(letter,whistle,language,close=()=>letter.close()){
    button.classList.toggle('feint',joking&&button.dataset.vote==='up')
   }
   box.hidden=joking||vote!=='down';
-  msg.textContent=joking?'':status;send.disabled=box.hidden||sent||posting||!online||!note.value.trim();
+  msg.textContent=joking?'':status;send.disabled=box.hidden||sent||posting||!available||!note.value.trim();
   note.readOnly=posting||sent
  }
  function foldAfter(rev){
@@ -40,13 +40,14 @@ export function shipFeedback(letter,whistle,language,close=()=>letter.close()){
   return res.json()
  }
  function request(data){
-  const result=queue.then(()=>call(data));
+  const result=queue.then(()=>(transport??call)(data));
   queue=result.catch(()=>{});return result
  }
  async function show(){
   settle();const rev=seq;
   if(typeof SITE!=='undefined'&&!SITE.features.feedback)return;
-  if(!online){status=tr('离线预览，投票和建议无法发送。');reflect();return}
+  if(!available){status=tr('离线预览，投票和建议无法发送。');reflect();return}
+  status=tr('正在查询投票状态…');reflect();
   try{
    const info=await request();
    if(seq!==rev)return;

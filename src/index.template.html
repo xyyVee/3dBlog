@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf8ef">
 <meta name="author" content="{{AUTHOR}}">
-<title>双岛实景 · 海湾微光 · 灯塔书屋 · 藏书目录 | {{SITE_NAME}}</title>
+<title>{{SITE_NAME}}</title>
 <style>/* STYLES */</style>
 </head>
 <body>
@@ -13,7 +13,7 @@
 <section id="stage" aria-label="双岛海湾">
 <img alt="" id="still">
 <canvas id="view" tabindex="0" aria-label="三维场景。拖动转向，方向键调整视角，空格播放，回车进入场景或打开内容。"></canvas>
-<h1 class="sr">{{SITE_NAME}} · 双岛</h1>
+<h1 class="sr">{{SITE_NAME}}</h1>
 <button id="spotlight" hidden><span></span><i aria-hidden="true">↗</i></button>
 <div id="caption" hidden><span id="route">A 区</span><strong id="phase">作品码头</strong></div>
 
@@ -136,7 +136,7 @@
 </aside>
 
 <div class="toolbar"><b id="issue"></b><label class="locale"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a15 15 0 0 1 0 19 15 15 0 0 1 0-19Z"/></svg><span aria-hidden="true">中</span><select aria-label="语言" title="语言"><option value="zh" lang="zh-CN">中文</option><option value="ja" lang="ja">日本語</option><option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option></select></label><button class="close" aria-label="关闭内容，返回场景">返回场景　×</button></div>
-<article><div id="folio"></div><h1 id="heading"></h1><div id="body"></div><div id="related"></div></article>
+<article><div class="storyMeta"><div id="folio"></div><div id="storyLike" hidden></div></div><h1 id="heading"></h1><div id="body"></div><div id="related"></div></article>
 </dialog>
 <noscript>请启用 JavaScript 后打开双岛。</noscript>
 <!-- THREE_LICENSE -->

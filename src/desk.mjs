@@ -8,8 +8,8 @@ import {booksMatching} from './stacks.mjs'
 
 // A single, continuous view from the seaward side of the lantern with a scenic setback.
 // All dimensions are CSS pixels. The foreground and the live type share the same frame.
-export function deskFrame(w,h){
- const single=w<730||w/h<.69||h<486;
+export function deskFrame(w,h,format='auto'){
+ const single=format==='single'||h<486||(format==='spread'?w<460:w<540||w/h<.68);
  const top=single?(h<486&&w>=620?Math.min(h-240,104):Math.min(h*.29,Math.max(120,h-565))):0;
  const vw=w;
  const vx=Math.floor((w-vw)/2),vh=Math.ceil(Math.min(h*.372,vw*.59));
@@ -26,7 +26,7 @@ export function pageOf(books,docs,term,category,year,requested,size){
  const pages=Math.max(1,Math.ceil(all.length/size)),index=clamp(requested,0,pages-1);
  return {count:all.length,index,pages,rows:all.slice(index*size,(index+1)*size)}
 }
-export function readingDesk(root,books,docs,player,choose,redraw){
+export function readingDesk(root,books,docs,player,choose,redraw,onPage=()=>{}){
  const el=s=>root.querySelector(s),term=el('#bookTerm'),year=el('#bookYear'),kinds=el('#bookKinds');
  const list=el('#bookList'),prev=el('#pagePrev'),next=el('#pageNext'),page=el('#deskPage'),reset=el('#deskClear');
  const counter=el('#bookCount'),folio=el('.deskRight'),demo=el('#sampleGallery');
@@ -60,9 +60,12 @@ export function readingDesk(root,books,docs,player,choose,redraw){
   if(language==='en'&&filtering)counter.textContent=r.count+(r.count===1?' post':' posts');
   list.replaceChildren();list.scrollTop=0;
   if(!r.count){
-   const msg=document.createElement('p');msg.textContent=tr('没有找到文章');
-   const clear=document.createElement('button');clear.textContent=tr('清除筛选');clear.onclick=clearAll;
-   msg.append(clear);list.append(msg)
+   const msg=document.createElement('p');msg.textContent=filtering?tr('没有找到文章'):tr('还没有发布文章');
+   if(filtering){
+    const clear=document.createElement('button');clear.textContent=tr('清除筛选');clear.onclick=clearAll;
+    msg.append(clear)
+   }
+   list.append(msg)
   }
   for(const v of r.rows){
    const b=document.createElement('button'),title=document.createElement('strong'),meta=document.createElement('small'),stamp=document.createElement('time');
@@ -101,6 +104,7 @@ export function readingDesk(root,books,docs,player,choose,redraw){
  }
  function go(to){
   if(to<0||to>=total||to===pageIndex)return;
+  onPage(to>pageIndex);
   const restore=list.contains(document.activeElement);
   render(to,Math.sign(to-pageIndex));
   if(restore)list.querySelector('button')?.focus({preventScroll:true});
@@ -137,8 +141,8 @@ export function readingDesk(root,books,docs,player,choose,redraw){
   scrollTime=e.timeStamp;go(pageIndex+Math.sign(d))
  },{passive:true});
  return {
-  resize(w,h){
-   const start=pageIndex*(frame?.size||1);frame=deskFrame(w,h);
+  resize(w,h,format){
+   const start=pageIndex*(frame?.size||1);frame=deskFrame(w,h,format);
    root.classList.toggle('single',frame.single);
    const {cx,cy,bw,bh,top}=frame;
    for(const [k,v] of Object.entries({cx,cy,bw,bh,top}))root.style.setProperty('--'+k,v+'px');

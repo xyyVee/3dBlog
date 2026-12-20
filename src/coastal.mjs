@@ -382,7 +382,19 @@ export function veranda(p,h){
   table.position.y=elevation;
   for(const leg of legs){leg.scale.y=1.15+elevation;leg.position.y=.581-elevation*.5}
  }
- let printCount=0;
+ // Layout, pets and wind belong to the room, even without any hanging prints.
+ let narrow,mid,span,lift,printCount=0;
+ function tick(aspect,time){
+  narrow=aspect<.685;mid=aspect<1.135;
+  span=narrow?2.798:mid?4.058:6;lift=narrow?.628:mid?.51:.34;
+  fit(span,lift);companions.tick(time);
+  for(const bay of bays)bay.flow(time);
+  for(const f of lights)if(f.visible){
+   const x=f.position.x;
+   f.rotation.z=.137*seaBreeze(time-.09,x);
+   f.rotation.x=.075*seaBreeze(time-.41,x)
+  }
+ }
  function attach(j,book){
   printCount++;
   const cord=beam(p,edge,.012,[0,1,0],[0,2,0]);cord.userData.live=true;cord.name='Print line '+j;
@@ -393,31 +405,20 @@ export function veranda(p,h){
   disc(clip,brass,.039,.155,0,.026,.024,12).rotation.z=Math.PI/2;
   box(clip,brass,.14,.035,.019,0,.008,.087);
   const axis=new T.Vector3(0,1,0),end=new T.Vector3(),v=new T.Vector3();
-  return (a,time,progress)=>{
-   const narrow=a<.685,mid=a<1.135;
-   const span=narrow?2.798:mid?4.058:6,lift=narrow?.628:mid?.51:.34;
-   if(!j){
-    fit(span,lift);companions.tick(time);
-    for(const bay of bays)bay.flow(time);
-    for(const f of lights)if(f.visible){
-     const x=f.position.x;
-     f.rotation.z=.137*seaBreeze(time-.09,x);
-     f.rotation.x=.075*seaBreeze(time-.41,x)
-    }
-   }
+  return (time,progress)=>{
    // Leave the first title clear even at the high point of a stretch.
-   const size=narrow?.698:mid?(j<3?.816:.709):.799;
-   const columns=narrow?2:mid?3:5,row=Math.floor(j/columns);
+   const columns=narrow?2:mid?(printCount===4?2:3):5,row=Math.floor(j/columns);
+   const size=narrow?.698:mid?(row?.709:.816):.799;
    const count=Math.min(columns,printCount-row*columns);
-   const spacing=narrow?1.733:mid?(row?1.65:2.036):1.99;
+   const spacing=narrow?1.733:mid?(row?1.65:2.036):Math.min(3.65,7.96/Math.max(1,count-1));
    const x=(j%columns-(count-1)*.5)*spacing+(mid&&!narrow&&row&&count===2?.322:0);
    let y=narrow?5.665-row*1.92:mid?(row?2.904:5.108):5.26+.095*Math.cos(j*3.41)-.56*ease(j,1,4);
-   if(!narrow&&j===0&&x<-.9)y+=mid?.307:.256;
+   if(!narrow&&j===0&&x<-1.5)y+=mid?.307:.256;
    const u=ease(progress,0,.72),hold=1-u,baseAngle=.046*Math.sin(j*3.97+.39);
    const startX=x,sy=arch(startX*6/span,span,lift),sz=.049;
+   y=Math.min(y,sy-1.212*size-.14);
    // Route the longer cords behind the upper prints.
-   const behind=narrow?Math.floor(j/2):mid&&j>=3?1:0;
-   const height=sy-y-1.212*size,z0=.26-.255*behind+.077*size-sz;
+   const height=sy-y-1.212*size,z0=.26-.255*row+.077*size-sz;
    const length=Math.hypot(height,z0);
    // Derive the hanging pose from the pin. Short and long leads respond
    // at different times but all drift with the same gust.
@@ -440,5 +441,5 @@ export function veranda(p,h){
    cord.quaternion.setFromUnitVectors(axis,v.normalize());cord.visible=u<.025
   }
  }
- return {attach,lighting(s){bulb.color.setRGB(1,.889-.18*s.lamps,.585-.31*s.lamps)}}
+ return {attach,tick,lighting(s){bulb.color.setRGB(1,.889-.18*s.lamps,.585-.31*s.lamps)}}
 }

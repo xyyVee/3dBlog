@@ -1,21 +1,44 @@
 import {tr,language} from './i18n.mjs'
 import {drawBeacon} from './volume.mjs'
-export function htmlText(text){
- return String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+import {htmlText,renderPost} from './edition.mjs'
+export {htmlText,renderPost};
+const externalLabels={
+ zh:['查看项目','官方网站','源码仓库','在新标签页打开'],
+ ja:['作品を見る','公式サイト','ソースコード','新しいタブで開く'],
+ ko:['프로젝트 보기','공식 사이트','소스 코드','새 탭에서 열기'],
+ en:['View project','Official site','Source code','Open in a new tab']
+}[language];
+export function projectLinks(details){
+ const links=[];
+ for(const [field,event,label] of [['projectUrl','project.open',externalLabels[0]],['websiteUrl','project.website',externalLabels[1]],['repoUrl','project.source',externalLabels[2]]]){
+  const raw=details?.[field];
+  if(typeof raw!=='string'||!/^https:\/\//i.test(raw))continue;
+  let url;
+  try{url=new URL(raw)}catch{continue}
+  if(url.protocol!=='https:'||url.username||url.password||links.some(item=>item.href===url.href))continue;
+  links.push({href:url.href,event,label})
+ }
+ return links
 }
-export function renderPost(text){
- const fmt=t=>htmlText(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
- return text.trim().split(/\n\s*\n/).map(s=>{
-  if(s.startsWith(String.fromCharCode(96).repeat(3)))return '<pre>'+htmlText(s.split('\n').slice(1,-1).join('\n'))+'</pre>';
-  if(/^### /.test(s))return '<h3>'+fmt(s.slice(4))+'</h3>';
-  if(/^## /.test(s))return '<h2>'+fmt(s.slice(3))+'</h2>';
-  if(/^> /.test(s))return '<blockquote>'+fmt(s.slice(2))+'</blockquote>';
-  if(/^(?:-|\d+\.) /.test(s)){
-   const tag=s[0]==='-'?'ul':'ol';
-   return '<'+tag+'>'+s.split('\n').map(l=>'<li>'+fmt(l.replace(/^(?:-|\d+\.) /,''))+'</li>').join('')+'</'+tag+'>';
-  }
-  return '<p>'+fmt(s)+'</p>';
- }).join('');
+// Called synchronously by box gestures only. Automatic arrivals and shared links stay in the reader.
+export function openProjectBox(entry,details,fallback,host=window){
+ const link=entry.type==='product'&&projectLinks(details).find(item=>item.event!=='project.source');
+ if(!link||host.navigator?.userActivation?.isActive===false)return fallback(entry);
+ host.open(link.href,'_blank','noopener,noreferrer')
+}
+function addProjectLinks(root,details,key,record){
+ const links=projectLinks(details);
+ if(!links.length)return;
+ const bar=document.createElement('div');bar.className='projectLinks';
+ for(const {href,label,event} of links){
+  const a=document.createElement('a');
+  a.href=href;a.target='_blank';a.rel='noopener noreferrer';
+  a.textContent=label+' ↗';a.setAttribute('aria-label',label+' · '+externalLabels[3]);
+  a.onclick=()=>record(event,key);
+  a.onauxclick=e=>{if(e.button===1)record(event,key)};
+  bar.append(a)
+ }
+ root.prepend(bar)
 }
 function ticketLab(root){
  const list=tickets.map(v=>({...v})),chosen={time:tr('上午')};
@@ -67,9 +90,10 @@ function networkLab(root){
  }
  paint();
 }
-function albumPage(root){
+function albumPage(root,v){
  const shots=[['port',tr('双岛 · 阳光下的海湾')],['side',tr('海岬 · 夜里的灯塔书屋')],['near',tr('海滩 · 日落时的度假别墅')]];
- root.innerHTML=tr('<p>示例相册 · 海湾的三张风景明信片</p><img class="photo"><div class="imagebar"><button>上一张</button><span aria-live="polite"></span><button>下一张</button></div>');
+ root.innerHTML=tr('<p></p><img class="photo"><div class="imagebar"><button>上一张</button><span aria-live="polite"></span><button>下一张</button></div>');
+ root.querySelector('p').textContent=v.note;
  const image=root.querySelector('img');let i=0;
  function show(){const [key,label]=shots[i];image.src=mediaSrc[key];image.alt=label;root.querySelector('span').textContent=(i+1)+' / 3　'+label}
  root.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{i=(i+(j?1:2))%3;show()});show();
@@ -86,7 +110,7 @@ function comicPage(root,v){
  button.onclick=()=>{const on=button.classList.toggle('zoom');button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?tr('还原漫画'):tr('放大漫画'))};
 }
 import {booksMatching} from './stacks.mjs'
-export function makeReader(story,directory,player){
+export function makeReader(story,directory,player,onRead=()=>{},onProject=()=>{},bindLike=()=>{}){
  const root=story.querySelector('#body'),links=story.querySelector('#related');
 // Persistent, independent navigation. Selecting a different post must not discard
 // a query or the page kept on the physical volume underneath this dialog.
@@ -118,7 +142,7 @@ export function makeReader(story,directory,player){
   const items=booksMatching(group,documents,term.value,'','');
   for(const entry of items){
    const b=document.createElement('button'),n=document.createElement('small'),text=document.createElement('span');
-   b.className='journalLink';b.type='button';
+   b.className='journalLink';b.dataset.key=entry.key;b.type='button';
    n.textContent=entry.no;text.textContent=entry.source?entry.short:entry.title;b.append(n,text);
    b.setAttribute('aria-label',entry.title);b.title=entry.title;
    if(entry.key===selected.key){b.setAttribute('aria-current','page');marked=b}
@@ -184,7 +208,7 @@ export function makeReader(story,directory,player){
  }
  function related(key,verb){
   if(!catalog.has(key)||story.dataset.entry===key)return;
-  const b=document.createElement('button');b.className='linkrow';
+  const b=document.createElement('button');b.className='linkrow';b.dataset.key=key;
   b.innerHTML='<span>'+verb+'　'+htmlText(catalog.get(key).title)+'</span><span>↗</span>';
   b.onclick=()=>read(catalog.get(key));links.append(b);
  }
@@ -198,31 +222,40 @@ export function makeReader(story,directory,player){
   story.style.setProperty('--accent',v?sections[v.route].color:'#ad452c');
   story.querySelector('#issue').textContent=v?sections[v.route].title+'　/　'+v.category+'　'+v.code+(post?'　'+post.date:''):tr('关于我');
   story.querySelector('#heading').textContent=v?v.title:SITE.siteName;
+  bindLike(q('#storyLike'),v?.key,v?.title,'post');
   const first=(route,type)=>bySection(route).find(e=>!type||e.type===type)?.key;
   const life=first(0,'comic')||first(0);
   if(!v){
    root.innerHTML='<p>'+htmlText(SITE.author)+'</p><p>'+htmlText(tr('你好，欢迎来我的双岛。'))+'</p>'+ABOUT.map(line=>'<p>'+htmlText(tr(line))+'</p>').join('');
    related(first(2),tr('看项目'));related(first(1),tr('读手记'));related(life,tr('屋檐下'));
-  }else if(post){
-   root.innerHTML=renderPost(post.body);
+  }else if(v.type==='comic'&&mediaSrc[v.key]){
+   comicPage(root,v);
+   if(post?.body)root.insertAdjacentHTML('beforeend',renderPost(post.body));
+   const group=entries.filter(a=>a.type==='comic');related(group[(group.indexOf(v)+1)%group.length].key,tr('下一则漫画'));
+  }else if(post||v.type==='product'){
+   const details=v.type==='product'?PROJECTS[v.key]:null;
+   const facts=details?.facts?.map(([name,value])=>'<div><b>'+htmlText(tr(name))+'</b><span>'+htmlText(tr(value))+'</span></div>').join('');
+   root.innerHTML=(facts?'<section class="projectFacts">'+facts+'</section>':'')
+    + renderPost(post?.body??documents[details?.log]?.body??v.note)
+    + (details?.remark?'<p class="remark">'+htmlText(tr(details.remark))+'</p>':'');
+   if(post?.image){
+    const cover=document.createElement('img');cover.className='articleCover';cover.alt=v.title;cover.src=post.image;
+    root.prepend(cover)
+   }
+   if(details)addProjectLinks(root,details,v.key,onProject);
    if(v.type==='log')related(first(2,'product'),tr('相关项目'));
    if(v.route===1){const group=bySection(1);related(group[(group.indexOf(v)+1)%group.length].key,tr('下一篇'))}
-   else related(life,tr('屋檐下'));
-  }else if(v.type==='product'){
-   const details=PROJECTS[v.key],projectLog=documents[details?.log];
-   const facts=details?.facts.map(([name,value])=>'<div><b>'+htmlText(tr(name))+'</b><span>'+htmlText(tr(value))+'</span></div>').join('');
-   root.innerHTML=(facts?'<section class="projectFacts">'+facts+'</section>':'')
-    + renderPost(projectLog?.body||v.note)
-    + (details?.remark?'<p class="remark">'+htmlText(tr(details.remark))+'</p>':'');
-   related(first(2,'lab'),tr('下一个项目'));
+   else if(v.type==='product'){
+    if(post&&details?.log)related(details.log,tr('读手记'));
+    const group=bySection(2);related(group[(group.indexOf(v)+1)%group.length].key,tr('下一个项目'))
+   }else related(life,tr('屋檐下'));
   }else if(v.key==='ticket'){ticketLab(root);related('network',tr('另一个实验'))}
   else if(v.key==='network'){networkLab(root);related('ticket',tr('另一个实验'))}
-  else if(v.type==='album'){albumPage(root);related(life,tr('屋檐下'))}
-  else if(v.type==='comic'&&mediaSrc[v.key]){
-   comicPage(root,v);const group=entries.filter(a=>a.type==='comic');related(group[(group.indexOf(v)+1)%group.length].key,tr('下一则漫画'));
-  }else root.innerHTML=renderPost(v.note);
+  else if(v.type==='album'){albumPage(root,v);related(life,tr('屋檐下'))}
+  else root.innerHTML=renderPost(v.note);
   if(!story.open)story.showModal();story.scrollTop=0;
   configureJournal(v,post);
+  onRead(v);
   (selected?body:close).focus({preventScroll:true});
  }
  return read;
